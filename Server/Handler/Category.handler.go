@@ -18,8 +18,9 @@ func NewCategoryHandler(repo Repo.CategoryRepository) *CategoryHandler {
 func (handler *CategoryHandler) GetByID(context *gin.Context) {
 
 	id := context.Param("id")
+	ctx:=context.Request.Context()
 
-	category, err := handler.repo.GetByID(id)
+	category, err := handler.repo.GetByID(ctx,id)
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -32,7 +33,9 @@ func (handler *CategoryHandler) GetByID(context *gin.Context) {
 func (handler *CategoryHandler) GetByName(context *gin.Context) {
 
 	name := context.Param("name")
-	category, err := handler.repo.GetByName(name)
+	ctx:=context.Request.Context()
+
+	category, err := handler.repo.GetByName(ctx,name)
 
 	if err != nil {
 		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -44,7 +47,9 @@ func (handler *CategoryHandler) GetByName(context *gin.Context) {
 
 func (handler *CategoryHandler) GetAll(context *gin.Context) {
 
-	categories, err := handler.repo.GetAll()
+	ctx:=context.Request.Context()
+
+	categories, err := handler.repo.GetAll(ctx)
 	if err != nil {
 		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
