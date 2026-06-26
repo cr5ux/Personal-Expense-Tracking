@@ -1,0 +1,54 @@
+package Handler
+
+import (
+	"PersonalExpenseTracking/Repo"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+type CategoryHandler struct {
+	repo Repo.CategoryRepository
+}
+
+func NewCategoryHandler(repo Repo.CategoryRepository) *CategoryHandler {
+	return &CategoryHandler{repo}
+}
+
+func (handler *CategoryHandler) GetByID(context *gin.Context) {
+
+	id := context.Param("id")
+
+	category, err := handler.repo.GetByID(id)
+	if err != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	context.JSON(http.StatusOK, category)
+
+}
+
+func (handler *CategoryHandler) GetByName(context *gin.Context) {
+
+	name := context.Param("name")
+	category, err := handler.repo.GetByName(name)
+
+	if err != nil {
+		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	context.JSON(http.StatusOK, category)
+}
+
+func (handler *CategoryHandler) GetAll(context *gin.Context) {
+
+	categories, err := handler.repo.GetAll()
+	if err != nil {
+		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	context.JSON(http.StatusOK, categories)
+}
