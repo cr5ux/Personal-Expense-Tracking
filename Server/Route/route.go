@@ -16,7 +16,7 @@ func Setup(db *sqlx.DB) *gin.Engine {
 
 	category := r.Group("/api")
 	{
-	 	categoryRoute(category, db)
+		categoryRoute(category, db)
 	}
 
 	expense := r.Group("/api")
@@ -24,6 +24,10 @@ func Setup(db *sqlx.DB) *gin.Engine {
 		expenseRoute(expense, db)
 	}
 
+	budget := r.Group("/api")
+	{
+		budgetRoutes(budget, db)
+	}
 
 	return r
 }
