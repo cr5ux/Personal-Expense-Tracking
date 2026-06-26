@@ -1,25 +1,33 @@
 package Route
 
-// import (
-// 	"github.com/gin-gonic/gin"
-// 	"github.com/jmoiron/sqlx"
-// )
+import (
+	"github.com/gin-gonic/gin"
+	"github.com/jmoiron/sqlx"
 
-// func expenseRoute(rg *gin.RouterGroup, db *sqlx.DB)
-// {
-// 	expenseRepo := Repo.NewExpenseRepository(db)
-// 	expenseHandler := Handler.NewExpenseHandler(expenseRepo)
+	"PersonalExpenseTracking/Handler"
+	"PersonalExpenseTracking/Repo"
+	"PersonalExpenseTracking/Services"
+)
 
-// 	expenses := rg.Group("/expenses")
-// 	{
-// 		expenses.GET("/:id", expenseHandler.GetByID)
-// 		expenses.GET("/ByEmail/:email", expenseHandler.GetByEmail)
-// 		expenses.GET("/ByUsername/:username", expenseHandler.GetByUsername)
+func expenseRoute(rg *gin.RouterGroup, db *sqlx.DB) {
 
-// 		expenses.POST("/create", expenseHandler.CreateExpense)
+	expenseRepo := Repo.NewExpenseRepository(db)
+	expenseService := Services.NewExpenseService(expenseRepo)
+	expenseHandler := Handler.NewExpenseHandler(expenseRepo, expenseService)
 
-// 		expenses.PUT("/update", expenseHandler.UpdateExpense)
+	expenses := rg.Group("/expenses")
+	{
+		expenses.GET("/:id", expenseHandler.GetByID)
+		expenses.GET("/all/:userID", expenseHandler.GetAllExpenses)
+		expenses.GET("/date/:userID", expenseHandler.GetByDate)
+		expenses.GET("/category/:userID", expenseHandler.GetByCategory)
+		expenses.GET("/amount/:userID", expenseHandler.GetByAmount)
+		expenses.GET("/report/:userID", expenseHandler.GetReport)
 
-// 	}
+		expenses.POST("/create", expenseHandler.CreateExpense)
 
-// }
+		expenses.PUT("/update", expenseHandler.UpdateExpense)
+
+	}
+
+}

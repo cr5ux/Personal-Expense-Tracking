@@ -19,6 +19,11 @@ func Setup(db *sqlx.DB) *gin.Engine {
 	 	categoryRoute(category, db)
 	}
 
+	expense := r.Group("/api")
+	{
+		expenseRoute(expense, db)
+	}
+
 
 	return r
 }
