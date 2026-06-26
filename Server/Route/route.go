@@ -7,27 +7,12 @@ import (
 
 func Setup(db *sqlx.DB) *gin.Engine {
 	r := gin.Default()
+	api := r.Group("/api")
 
-	users := r.Group("/api")
-	{
-
-		userRoutes(users, db)
-	}
-
-	category := r.Group("/api")
-	{
-		categoryRoute(category, db)
-	}
-
-	expense := r.Group("/api")
-	{
-		expenseRoute(expense, db)
-	}
-
-	budget := r.Group("/api")
-	{
-		budgetRoutes(budget, db)
-	}
+	userRoutes(api, db)
+	categoryRoute(api, db)
+	expenseRoute(api, db)
+	budgetRoutes(api, db)
 
 	return r
 }
