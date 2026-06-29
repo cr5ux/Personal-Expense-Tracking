@@ -34,9 +34,15 @@ func NewExpenseHandler(repo Repo.ExpenseRepository, service Services.ExpenseServ
 
 func (h *expenseHandler) GetAllExpenses(c *gin.Context) {
 
-	userID := c.Param("userID")
+	ctx := c.Request.Context()
 
-	expenses, err := h.repo.GetAllExpenses(userID)
+	userID, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
+	expenses, err := h.repo.GetAllExpenses(ctx, userID.(string))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -47,9 +53,16 @@ func (h *expenseHandler) GetAllExpenses(c *gin.Context) {
 
 func (h *expenseHandler) GetByID(c *gin.Context) {
 
-	id := c.Param("id")
+	_, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
 
-	expense, err := h.repo.GetExpenseByID(id)
+	id := c.Param("id")
+	ctx := c.Request.Context()
+
+	expense, err := h.repo.GetExpenseByID(ctx, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -60,10 +73,16 @@ func (h *expenseHandler) GetByID(c *gin.Context) {
 
 func (h *expenseHandler) GetByDate(c *gin.Context) {
 
-	date := c.Query("date")
-	userID := c.Param("userID")
+	userID, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
 
-	expenses, err := h.repo.GetExpenseByDate(date, userID)
+	date := c.Query("date")
+	ctx := c.Request.Context()
+
+	expenses, err := h.repo.GetExpenseByDate(ctx, date, userID.(string))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -75,9 +94,15 @@ func (h *expenseHandler) GetByDate(c *gin.Context) {
 func (h *expenseHandler) GetByCategory(c *gin.Context) {
 
 	category := c.Query("category")
-	userID := c.Param("userID")
 
-	expenses, err := h.repo.GetExpenseByCategory(category, userID)
+	userID, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+	ctx := c.Request.Context()
+
+	expenses, err := h.repo.GetExpenseByCategory(ctx, category, userID.(string))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -88,14 +113,20 @@ func (h *expenseHandler) GetByCategory(c *gin.Context) {
 
 func (h *expenseHandler) GetByAmount(c *gin.Context) {
 
+	userID, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
 	amount, err := strconv.ParseFloat(c.Query("amount"), 64)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	userID := c.Param("userID")
+	ctx := c.Request.Context()
 
-	expenses, err := h.repo.GetExpenseByAmount(amount, userID)
+	expenses, err := h.repo.GetExpenseByAmount(ctx, amount, userID.(string))
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -107,10 +138,15 @@ func (h *expenseHandler) GetByAmount(c *gin.Context) {
 
 func (h *expenseHandler) GetReport(c *gin.Context) {
 
-	userID := c.Param("userID")
+	userID, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
 	category := c.Query("category")
+	ctx := c.Request.Context()
 
-	report, err := h.service.GetReport(userID, category)
+	report, err := h.service.GetReport(ctx, userID.(string), category)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -122,13 +158,19 @@ func (h *expenseHandler) GetReport(c *gin.Context) {
 func (h *expenseHandler) CreateExpense(c *gin.Context) {
 
 	var expense Model.Expense
+	_, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
 
 	if err := c.ShouldBindJSON(&expense); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	message, err := h.repo.CreateExpense(&expense)
+	ctx := c.Request.Context()
+	message, err := h.repo.CreateExpense(ctx, &expense)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -141,12 +183,19 @@ func (h *expenseHandler) UpdateExpense(c *gin.Context) {
 
 	var expense Model.Expense
 
+	_, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
 	if err := c.ShouldBindJSON(&expense); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	message, err := h.repo.UpdateExpense(&expense)
+	ctx := c.Request.Context()
+	message, err := h.repo.UpdateExpense(ctx, &expense)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

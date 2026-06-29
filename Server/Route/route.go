@@ -13,6 +13,7 @@ func Setup(db *sqlx.DB) *gin.Engine {
 	categoryRoute(api, db)
 	expenseRoute(api, db)
 	budgetRoutes(api, db)
+	authRoutes(api, db)
 
 	return r
 }

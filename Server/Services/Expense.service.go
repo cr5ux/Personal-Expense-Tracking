@@ -3,6 +3,7 @@ package Services
 import (
 	"PersonalExpenseTracking/Model"
 	"PersonalExpenseTracking/Repo"
+	"context"
 	"time"
 )
 
@@ -11,7 +12,7 @@ type expenseServices struct {
 }
 
 type ExpenseService interface {
-	GetReport(userID string, category string) ([]Model.ExpenseReport, error)
+	GetReport(ctx context.Context, userID string, category string) ([]Model.ExpenseReport, error)
 }
 
 func NewExpenseService(repo Repo.ExpenseRepository) ExpenseService {
@@ -19,14 +20,14 @@ func NewExpenseService(repo Repo.ExpenseRepository) ExpenseService {
 }
 
 // Per month, per Day, Per Year
-func (s *expenseServices) GetReport(userID string, category string) ([]Model.ExpenseReport, error) {
+func (s *expenseServices) GetReport(ctx context.Context, userID string, category string) ([]Model.ExpenseReport, error) {
 
 	var report []Model.ExpenseReport
 	layout := "2006-01-02T00:00:00Z"
 
 	yearNow, monthNow, dayNow := time.Now().Date()
 
-	expense, err := s.repo.GetExpenseByCategory(category, userID)
+	expense, err := s.repo.GetExpenseByCategory(ctx, category, userID)
 	if err != nil {
 		return nil, err
 	}

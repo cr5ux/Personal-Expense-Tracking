@@ -1,6 +1,7 @@
 package Route
 
 import (
+	auth "PersonalExpenseTracking/Auth"
 	"PersonalExpenseTracking/Handler"
 	"PersonalExpenseTracking/Repo"
 
@@ -14,8 +15,9 @@ func userRoutes(rg *gin.RouterGroup, db *sqlx.DB) {
 	userHandler := Handler.NewUserHandler(userRepo)
 
 	users := rg.Group("/users")
+	users.Use(auth.Middleware())
 	{
-		users.GET("/:id", userHandler.GetByID)
+		users.GET("/", userHandler.GetByID)
 		users.GET("/ByEmail/:email", userHandler.GetByEmail)
 		users.GET("/ByUsername/:username", userHandler.GetByUsername)
 

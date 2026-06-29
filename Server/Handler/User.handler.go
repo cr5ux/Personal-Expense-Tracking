@@ -1,6 +1,7 @@
 package Handler
 
 import (
+	auth "PersonalExpenseTracking/Auth"
 	model "PersonalExpenseTracking/Model"
 	"PersonalExpenseTracking/Repo"
 	"net/http"
@@ -25,7 +26,8 @@ func (handler *UserHandler) CreateUser(context *gin.Context) {
 		return
 	}
 
-	message, err := handler.repo.CreateUser(&user)
+	ctx := context.Request.Context()
+	message, err := handler.repo.CreateUser(ctx, &user)
 
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -38,9 +40,16 @@ func (handler *UserHandler) CreateUser(context *gin.Context) {
 
 func (handler *UserHandler) GetByID(context *gin.Context) {
 
-	id := context.Param("id")
+	userID, exists := context.Get("userID")
+	if !exists {
+		context.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
 
-	user, err := handler.repo.GetUserByID(id)
+	id := userID
+	ctx := context.Request.Context()
+
+	user, err := handler.repo.GetUserByID(ctx, id.(string))
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -53,7 +62,14 @@ func (handler *UserHandler) GetByEmail(context *gin.Context) {
 
 	email := context.Param("email")
 
-	user, err := handler.repo.GetUserByEmail(email)
+	_, exists := context.Get("userID")
+	if !exists {
+		context.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	ctx := context.Request.Context()
+	user, err := handler.repo.GetUserByEmail(ctx, email)
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -65,7 +81,15 @@ func (handler *UserHandler) GetByUsername(context *gin.Context) {
 
 	username := context.Param("username")
 
-	user, err := handler.repo.GetUserByUsername(username)
+	_, exists := context.Get("userID")
+	if !exists {
+		context.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
+	ctx := context.Request.Context()
+
+	user, err := handler.repo.GetUserByUsername(ctx, username)
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -75,14 +99,22 @@ func (handler *UserHandler) GetByUsername(context *gin.Context) {
 }
 
 func (handler *UserHandler) UpdateUser(context *gin.Context) {
+
 	var user model.User
 
+	_, exists := context.Get("userID")
+	if !exists {
+		context.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
+	ctx := context.Request.Context()
 	if err := context.ShouldBindJSON(&user); err != nil {
 		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	message, err := handler.repo.UpdateUser(&user)
+	message, err := handler.repo.UpdateUser(ctx, &user)
 
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -91,4 +123,62 @@ func (handler *UserHandler) UpdateUser(context *gin.Context) {
 
 	context.JSON(http.StatusOK, gin.H{"message": message})
 
+}
+
+func (handler *UserHandler) Login(context *gin.Context) {
+
+	username := context.Query("username")
+	password := context.Query("password")
+	ctx := context.Request.Context()
+
+	userID, err := handler.repo.Login(ctx, username, password)
+	if err != nil {
+		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if userID != "" {
+		accessToken, err := auth.CreateAccessToken(userID)
+		if err != nil {
+			context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+		refreshToken, err := auth.CreateRefreshToken(userID)
+		if err != nil {
+			context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+
+		context.SetCookie("accessToken", accessToken, 60*15, "/", "", false, true)
+		context.SetCookie("refreshToken", refreshToken, 60*60*24*7, "/", "", false, true)
+		context.JSON(http.StatusOK, gin.H{"Message": "Successful"})
+	}
+
+}
+
+func (handler *UserHandler) RefreshToken(context *gin.Context) {
+
+	token := context.Query("refreshToken")
+
+	claims, err := auth.ValidateRefreshToken(token)
+	if err != nil {
+		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	AccessToken, err := auth.CreateAccessToken(claims.UserID)
+	if err != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	context.JSON(http.StatusOK, gin.H{"accessToken": AccessToken})
+
+}
+
+func (handler *UserHandler) Logout(context *gin.Context) {
+
+	context.SetCookie("accessToken", "", -1, "/", "", false, true)
+	context.SetCookie("refreshToken", "", -1, "/", "", false, true)
+	context.JSON(http.StatusOK, gin.H{"Message": "Successful"})
 }

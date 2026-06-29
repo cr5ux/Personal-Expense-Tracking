@@ -2,18 +2,21 @@ package Repo
 
 import (
 	model "PersonalExpenseTracking/Model"
+	"context"
 
 	"github.com/jmoiron/sqlx"
 )
 
 type UserRepository interface {
-	CreateUser(user *model.User) (string, error)
+	CreateUser(ctx context.Context, user *model.User) (string, error)
 
-	GetUserByID(id string) (*model.User, error)
-	GetUserByEmail(email string) (*model.User, error)
-	GetUserByUsername(username string) (*model.User, error)
+	GetUserByID(ctx context.Context, id string) (*model.User, error)
+	GetUserByEmail(ctx context.Context, email string) (*model.User, error)
+	GetUserByUsername(ctx context.Context, username string) (*model.User, error)
 
-	UpdateUser(user *model.User) (string, error)
+	UpdateUser(ctx context.Context, user *model.User) (string, error)
+
+	Login(ctx context.Context, username, password string) (string, error)
 }
 
 type userRepository struct {
@@ -26,13 +29,13 @@ func NewUserRepository(database *sqlx.DB) UserRepository {
 	}
 }
 
-func (r *userRepository) CreateUser(user *model.User) (string, error) {
+func (r *userRepository) CreateUser(ctx context.Context, user *model.User) (string, error) {
 
 	var message string
 
 	query := `INSERT INTO "Users" ("Users_PK_UserID","Full_Name", "Email", "Username", "Password") VALUES ($1, $2, $3, $4, $5)`
 
-	_, err := r.db.Exec(query, user.UserID, user.FullName, user.Email, user.Username, user.Password)
+	_, err := r.db.ExecContext(ctx, query, user.UserID, user.FullName, user.Email, user.Username, user.Password)
 	if err != nil {
 		return "Error creating record", err
 	}
@@ -42,12 +45,12 @@ func (r *userRepository) CreateUser(user *model.User) (string, error) {
 	return message, nil
 }
 
-func (r *userRepository) GetUserByID(id string) (*model.User, error) {
+func (r *userRepository) GetUserByID(ctx context.Context, id string) (*model.User, error) {
 
 	var users []model.User
 	query := `SELECT * FROM "Users" WHERE "Users_PK_UserID" = $1`
 
-	err := r.db.Select(&users, query, id)
+	err := r.db.SelectContext(ctx, &users, query, id)
 
 	if err != nil {
 		return nil, err
@@ -56,12 +59,12 @@ func (r *userRepository) GetUserByID(id string) (*model.User, error) {
 	return &users[0], nil
 }
 
-func (r *userRepository) GetUserByEmail(email string) (*model.User, error) {
+func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (*model.User, error) {
 
 	var users []model.User
 	query := `SELECT * FROM "Users" WHERE "Email" = $1`
 
-	err := r.db.Select(&users, query, email)
+	err := r.db.SelectContext(ctx, &users, query, email)
 
 	if err != nil {
 		return nil, err
@@ -70,12 +73,12 @@ func (r *userRepository) GetUserByEmail(email string) (*model.User, error) {
 	return &users[0], nil
 }
 
-func (r *userRepository) GetUserByUsername(username string) (*model.User, error) {
+func (r *userRepository) GetUserByUsername(ctx context.Context, username string) (*model.User, error) {
 
 	var users []model.User
 	query := `SELECT * FROM "Users" WHERE "Username" = $1`
 
-	err := r.db.Select(&users, query, username)
+	err := r.db.SelectContext(ctx, &users, query, username)
 
 	if err != nil {
 		return nil, err
@@ -84,13 +87,13 @@ func (r *userRepository) GetUserByUsername(username string) (*model.User, error)
 	return &users[0], nil
 }
 
-func (r *userRepository) UpdateUser(user *model.User) (string, error) {
+func (r *userRepository) UpdateUser(ctx context.Context, user *model.User) (string, error) {
 
 	var message string
 
 	query := `UPDATE "Users" SET "Full_Name" = $1, "Email" = $2, "Username" = $3, "Password" = $4 WHERE "Users_PK_UserID" = $5`
 
-	_, err := r.db.Exec(query, user.FullName, user.Email, user.Username, user.Password, user.UserID)
+	_, err := r.db.ExecContext(ctx, query, user.FullName, user.Email, user.Username, user.Password, user.UserID)
 	if err != nil {
 		return "Error updating record", err
 	}
@@ -98,4 +101,17 @@ func (r *userRepository) UpdateUser(user *model.User) (string, error) {
 	message = "User updated successfully"
 
 	return message, nil
+}
+
+func (r *userRepository) Login(ctx context.Context, username, password string) (string, error) {
+
+	query := `SELECT "Users_PK_UserID" FROM "Users" WHERE "Username" = $1 AND "Password" = $2`
+
+	var UserID []string
+	err := r.db.SelectContext(ctx, &UserID, query, username, password)
+	if err != nil {
+		return "Error logging in", err
+	}
+
+	return UserID[0], nil
 }

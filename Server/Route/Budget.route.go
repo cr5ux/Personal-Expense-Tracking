@@ -1,6 +1,7 @@
 package Route
 
 import (
+	auth "PersonalExpenseTracking/Auth"
 	"PersonalExpenseTracking/Handler"
 	"PersonalExpenseTracking/Repo"
 
@@ -19,11 +20,12 @@ func budgetRoutes(rg *gin.RouterGroup, db *sqlx.DB) {
 	handler := Handler.NewBudgetHandler(repo)
 
 	budget := rg.Group("/budget")
+	budget.Use(auth.Middleware())
 	{
 		budget.GET("/id/:id", handler.GetBudgetByID)
-		budget.GET("/amount/:userID", handler.GetBudgetByAmount)
-		budget.GET("/date/:userID", handler.GetBudgetByDate)
-		budget.GET("/all/:userID", handler.GetAllBudgets)
+		budget.GET("/amount", handler.GetBudgetByAmount)
+		budget.GET("/date", handler.GetBudgetByDate)
+		budget.GET("/all", handler.GetAllBudgets)
 
 		budget.PUT("/update", handler.UpdateBudget)
 		budget.POST("/create", handler.CreateBudget)

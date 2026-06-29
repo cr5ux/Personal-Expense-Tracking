@@ -2,6 +2,7 @@ package Repo
 
 import (
 	"PersonalExpenseTracking/Model"
+	"context"
 
 	"github.com/jmoiron/sqlx"
 )
@@ -11,25 +12,25 @@ type budgetRepository struct {
 }
 
 type BudgetRepository interface {
-	CreateBudget(budget *Model.Budget) (string, error)
-	UpdateBudget(budget *Model.Budget) (string, error)
+	CreateBudget(ctx context.Context, budget *Model.Budget) (string, error)
+	UpdateBudget(ctx context.Context, budget *Model.Budget) (string, error)
 
-	GetBudgetByID(id string) (*Model.Budget, error)
-	GetBudgetByAmount(amount float64, UserID string) ([]*Model.Budget, error)
-	GetBudgetByDate(date string, UserID string) ([]*Model.Budget, error)
-	GetAllBudgets(userID string) ([]*Model.Budget, error)
+	GetBudgetByID(ctx context.Context, id string) (*Model.Budget, error)
+	GetBudgetByAmount(ctx context.Context, amount float64, UserID string) ([]*Model.Budget, error)
+	GetBudgetByDate(ctx context.Context, date string, UserID string) ([]*Model.Budget, error)
+	GetAllBudgets(ctx context.Context, userID string) ([]*Model.Budget, error)
 }
 
 func NewBudgetRepository(db *sqlx.DB) BudgetRepository {
 	return &budgetRepository{db: db}
 }
 
-func (r *budgetRepository) GetBudgetByID(id string) (*Model.Budget, error) {
+func (r *budgetRepository) GetBudgetByID(ctx context.Context, id string) (*Model.Budget, error) {
 
 	var budget Model.Budget
 	query := `SELECT * FROM "Budget" WHERE "Budget_PK_BudgetID" = $1`
 
-	err := r.db.Get(&budget, query, id)
+	err := r.db.GetContext(ctx, &budget, query, id)
 	if err != nil {
 		return nil, err
 	}
@@ -37,12 +38,12 @@ func (r *budgetRepository) GetBudgetByID(id string) (*Model.Budget, error) {
 
 }
 
-func (r *budgetRepository) GetBudgetByAmount(amount float64, UserID string) ([]*Model.Budget, error) {
+func (r *budgetRepository) GetBudgetByAmount(ctx context.Context, amount float64, UserID string) ([]*Model.Budget, error) {
 
 	var budgets []*Model.Budget
 
 	query := `SELECT * FROM "Budget" WHERE "Budget_Amount" = $1 AND "Budget_User" = $2`
-	err := r.db.Select(&budgets, query, amount, UserID)
+	err := r.db.SelectContext(ctx, &budgets, query, amount, UserID)
 
 	if err != nil {
 		return nil, err
@@ -51,12 +52,12 @@ func (r *budgetRepository) GetBudgetByAmount(amount float64, UserID string) ([]*
 
 }
 
-func (r *budgetRepository) GetBudgetByDate(date string, UserID string) ([]*Model.Budget, error) {
+func (r *budgetRepository) GetBudgetByDate(ctx context.Context, date string, UserID string) ([]*Model.Budget, error) {
 
 	var budget []*Model.Budget
 
 	query := `SELECT * FROM "Budget" WHERE "Budget_SetDate" = $1 AND "Budget_User" = $2`
-	err := r.db.Select(&budget, query, date, UserID)
+	err := r.db.SelectContext(ctx, &budget, query, date, UserID)
 
 	if err != nil {
 		return nil, err
@@ -65,12 +66,12 @@ func (r *budgetRepository) GetBudgetByDate(date string, UserID string) ([]*Model
 
 }
 
-func (r *budgetRepository) GetAllBudgets(userID string) ([]*Model.Budget, error) {
+func (r *budgetRepository) GetAllBudgets(ctx context.Context, userID string) ([]*Model.Budget, error) {
 
 	var budget []*Model.Budget
 
 	query := `SELECT * FROM "Budget" WHERE "Budget_User" = $1`
-	err := r.db.Select(&budget, query, userID)
+	err := r.db.SelectContext(ctx, &budget, query, userID)
 
 	if err != nil {
 		return nil, err
@@ -78,12 +79,12 @@ func (r *budgetRepository) GetAllBudgets(userID string) ([]*Model.Budget, error)
 	return budget, nil
 
 }
-func (r *budgetRepository) GetRecentBudget(userID string) ([]*Model.Budget, error) {
+func (r *budgetRepository) GetRecentBudget(ctx context.Context, userID string) ([]*Model.Budget, error) {
 
 	var budget []*Model.Budget
 
 	query := `SELECT * FROM "Budget" WHERE "Budget_User" = $1 ORDER BY "Budget_SetDate" DESC LIMIT 1`
-	err := r.db.Select(&budget, query, userID)
+	err := r.db.SelectContext(ctx, &budget, query, userID)
 
 	if err != nil {
 		return nil, err
@@ -92,10 +93,10 @@ func (r *budgetRepository) GetRecentBudget(userID string) ([]*Model.Budget, erro
 
 }
 
-func (r *budgetRepository) CreateBudget(budget *Model.Budget) (string, error) {
+func (r *budgetRepository) CreateBudget(ctx context.Context, budget *Model.Budget) (string, error) {
 
 	query := `INSERT INTO "Budget" ("Budget_PK_BudgetID", "Budget_User", "Budget_SetDate", "Budget_Amount") VALUES ($1, $2, $3, $4)`
-	_, err := r.db.Exec(query, budget.BudgetID, budget.UserID, budget.SetDate, budget.Amount)
+	_, err := r.db.ExecContext(ctx, query, budget.BudgetID, budget.UserID, budget.SetDate, budget.Amount)
 
 	if err != nil {
 		return "Error creating budget", err
@@ -104,10 +105,10 @@ func (r *budgetRepository) CreateBudget(budget *Model.Budget) (string, error) {
 
 }
 
-func (r *budgetRepository) UpdateBudget(budget *Model.Budget) (string, error) {
+func (r *budgetRepository) UpdateBudget(ctx context.Context, budget *Model.Budget) (string, error) {
 
 	query := `UPDATE "Budget" SET "Budget_Amount" = $1 WHERE "Budget_PK_BudgetID" = $2`
-	_, err := r.db.Exec(query, budget.Amount, budget.BudgetID)
+	_, err := r.db.ExecContext(ctx, query, budget.Amount, budget.BudgetID)
 
 	if err != nil {
 		return "Error updating budget", err
