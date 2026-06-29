@@ -3,7 +3,9 @@ package main
 import (
 	"log"
 
-	route "PersonalExpenseTracking/Route"
+	"PersonalExpenseTracking/Handler"
+	"PersonalExpenseTracking/Repo"
+	ws "PersonalExpenseTracking/WebSocket"
 	"PersonalExpenseTracking/db"
 )
 
@@ -17,10 +19,15 @@ func main() {
 
 	log.Println("connected to database successfully")
 
-	// setup routes and start server
-	r := route.Setup(database)
+	// r := route.Setup(database)
+	r := ws.Setup(database)
 
-	log.Println("server running on port 8080")
+	userRepo := Repo.NewUserRepository(database)
+	userHandler := Handler.NewUserHandler(userRepo)
+
+	r.POST("/login", userHandler.Login)
+	r.POST("/logout", userHandler.Logout)
+	r.POST("/refresh", userHandler.RefreshToken)
 
 	if err := r.Run(":8080"); err != nil {
 		log.Fatalf("could not start server: %v", err)

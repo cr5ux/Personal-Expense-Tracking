@@ -1,6 +1,7 @@
 package Route
 
 import (
+
 	"github.com/gin-gonic/gin"
 	"github.com/jmoiron/sqlx"
 )
@@ -16,4 +17,6 @@ func Setup(db *sqlx.DB) *gin.Engine {
 	authRoutes(api, db)
 
 	return r
+
+	
 }
