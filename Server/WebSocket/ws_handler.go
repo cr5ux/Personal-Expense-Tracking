@@ -3,6 +3,7 @@ package WebSocket
 import (
 	"PersonalExpenseTracking/Actions"
 	"PersonalExpenseTracking/Repo"
+	"PersonalExpenseTracking/Services"
 
 	"net/http"
 
@@ -21,6 +22,8 @@ type WSHandler struct {
 	hub            *Hub
 	db             *sqlx.DB
 	categoryAction *Actions.CategoryAction
+	expenseAction  *Actions.ExpenseAction
+	budgetAction   *Actions.BudgetAction
 }
 
 func NewWSHandler(hub *Hub, db *sqlx.DB) *WSHandler {
@@ -31,6 +34,13 @@ func (h *WSHandler) Handle(c *gin.Context) {
 
 	categoryRepo := Repo.NewCategoryRepository(h.db)
 	h.categoryAction = Actions.NewCategoryAction(categoryRepo)
+
+	expenseRepo := Repo.NewExpenseRepository(h.db)
+	expenseService := Services.NewExpenseService(expenseRepo)
+	h.expenseAction = Actions.NewExpenseAction(expenseRepo, expenseService)
+
+	budgetRepo := Repo.NewBudgetRepository(h.db)
+	h.budgetAction = Actions.NewBudgetAction(budgetRepo)
 
 	userID, exists := c.Get("userID")
 	if !exists {
@@ -53,6 +63,8 @@ func (h *WSHandler) Handle(c *gin.Context) {
 		userID: userID.(string),
 
 		categoryAction: h.categoryAction,
+		expenseAction:  h.expenseAction,
+		budgetAction:   h.budgetAction,
 	}
 
 	h.hub.register <- client

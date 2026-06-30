@@ -2,8 +2,6 @@ package WebSocket
 
 import (
 	"PersonalExpenseTracking/Actions"
-	"PersonalExpenseTracking/Model"
-	"context"
 	"encoding/json"
 
 	"github.com/gorilla/websocket"
@@ -16,6 +14,8 @@ type Client struct {
 	userID string
 
 	categoryAction *Actions.CategoryAction
+	expenseAction  *Actions.ExpenseAction
+	budgetAction   *Actions.BudgetAction
 }
 
 // incoming message structure
@@ -73,51 +73,4 @@ func (c *Client) WritePump() {
 func (c *Client) sendResponse(resp Response) {
 	data, _ := json.Marshal(resp)
 	c.send <- data
-}
-
-func (c *Client) handleAction(msg Message) {
-
-	switch msg.Action {
-
-		case "Category:getAll":
-			categories, err := c.categoryAction.GetAll(context.Background())
-			if err != nil {
-				c.sendResponse(Response{Action: "getAll", Success: false, Error: err.Error()})
-				return
-			}
-			c.sendResponse(Response{Action: "getAll", Success: true, Data: categories})
-
-		case "Category:getByName":
-
-			var category Model.Category
-			if err := json.Unmarshal(msg.Data, &category); err != nil {
-				c.sendResponse(Response{Action: "getByName", Success: false, Error: "invalid data"})
-				return
-			}
-
-			message, err := c.categoryAction.GetByName(context.Background(), category.CategoryName)
-			if err != nil {
-				c.sendResponse(Response{Action: "getByName", Success: false, Error: err.Error()})
-				return
-			}
-			c.sendResponse(Response{Action: "getByName", Success: true, Data: message})
-
-		case "Category:getByID":
-
-			var category Model.Category
-			if err := json.Unmarshal(msg.Data, &category); err != nil {
-				c.sendResponse(Response{Action: "getByID", Success: false, Error: "invalid data"})
-				return
-			}
-			
-			message, err := c.categoryAction.GetByID(context.Background(), category.CategoryID)
-			if err != nil {
-				c.sendResponse(Response{Action: "getByID", Success: false, Error: err.Error()})
-				return
-			}
-			c.sendResponse(Response{Action: "getByID", Success: true, Data: message})
-
-	default:
-		c.sendResponse(Response{Action: "error", Error: "unknown action"})
-	}
 }

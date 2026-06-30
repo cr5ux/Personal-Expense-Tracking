@@ -5,7 +5,9 @@ import (
 
 	"PersonalExpenseTracking/Handler"
 	"PersonalExpenseTracking/Repo"
-	ws "PersonalExpenseTracking/WebSocket"
+	route "PersonalExpenseTracking/Route"
+
+	// ws "PersonalExpenseTracking/WebSocket"
 	"PersonalExpenseTracking/db"
 )
 
@@ -19,8 +21,8 @@ func main() {
 
 	log.Println("connected to database successfully")
 
-	// r := route.Setup(database)
-	r := ws.Setup(database)
+	r := route.Setup(database)
+	// r := ws.Setup(database)
 
 	userRepo := Repo.NewUserRepository(database)
 	userHandler := Handler.NewUserHandler(userRepo)
