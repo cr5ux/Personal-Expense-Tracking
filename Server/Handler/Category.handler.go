@@ -32,6 +32,10 @@ func (handler *CategoryHandler) GetByID(context *gin.Context) {
 		return
 	}
 
+	// context.Header("Content-Type", "text/event-stream")
+	// context.Header("Cache-Control", "no-cache")
+	// context.Header("Connection", "keep-alive")
+	// context.Header("Transfer-Encoding", "chunked")
 	context.JSON(http.StatusOK, category)
 
 }

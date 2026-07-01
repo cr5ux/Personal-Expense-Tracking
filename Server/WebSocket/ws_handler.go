@@ -36,7 +36,7 @@ func (h *WSHandler) Handle(c *gin.Context) {
 	h.categoryAction = Actions.NewCategoryAction(categoryRepo)
 
 	expenseRepo := Repo.NewExpenseRepository(h.db)
-	expenseService := Services.NewExpenseService(expenseRepo)
+	expenseService := Services.NewExpenseService(expenseRepo,categoryRepo)
 	h.expenseAction = Actions.NewExpenseAction(expenseRepo, expenseService)
 
 	budgetRepo := Repo.NewBudgetRepository(h.db)

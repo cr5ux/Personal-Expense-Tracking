@@ -10,7 +10,8 @@ type Expense struct {
 }
 
 type ExpenseReport struct {
-	TotalAmount float64 `json:"TotalAmount"`
-	Category    string  `json:"Category"`
-	Date        string  `json:"Date"`
+	TotalMonth map[string]float64 `json:"TotalMonth"`
+	TotalYear  map[string]float64 `json:"TotalYear"`
+	TotalDay   map[string]float64 `json:"TotalDay"`
+	Date       string             `json:"Date"`
 }

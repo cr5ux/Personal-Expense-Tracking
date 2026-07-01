@@ -4,102 +4,142 @@ import (
 	"PersonalExpenseTracking/Model"
 	"PersonalExpenseTracking/Repo"
 	"context"
+
 	"time"
 )
 
 type expenseServices struct {
-	repo Repo.ExpenseRepository
+	expenseRepo  Repo.ExpenseRepository
+	categoryRepo Repo.CategoryRepository
 }
 
 type ExpenseService interface {
-	GetReport(ctx context.Context, userID string, category string) ([]Model.ExpenseReport, error)
+	GetReport(ctx context.Context, userID string) (Model.ExpenseReport, error)
 }
 
-func NewExpenseService(repo Repo.ExpenseRepository) ExpenseService {
-	return &expenseServices{repo: repo}
+func NewExpenseService(expenseRepo Repo.ExpenseRepository, categoryRepo Repo.CategoryRepository) ExpenseService {
+	return &expenseServices{expenseRepo: expenseRepo, categoryRepo: categoryRepo}
 }
 
 // Per month, per Day, Per Year
-func (s *expenseServices) GetReport(ctx context.Context, userID string, category string) ([]Model.ExpenseReport, error) {
+func (s *expenseServices) GetReport(ctx context.Context, userID string) (Model.ExpenseReport, error) {
 
-	var report []Model.ExpenseReport
+	var report Model.ExpenseReport
+	var category []*Model.Category
+
 	layout := "2006-01-02T00:00:00Z"
 
 	yearNow, monthNow, dayNow := time.Now().Date()
 
-	expense, err := s.repo.GetExpenseByCategory(ctx, category, userID)
+	category, err := s.categoryRepo.GetAll(ctx)
 	if err != nil {
-		return nil, err
+		return Model.ExpenseReport{}, err
 	}
 
 	//total per Month
-	TotalMonth := 0
+	TotalMonth := make(map[string]float64, len(category))
 
-	for _, value := range expense {
+	for _, val := range category {
 
-		date, err := time.Parse(layout, value.Date)
+		expense, err := s.expenseRepo.GetExpenseByCategory(ctx, val.CategoryID, userID)
 		if err != nil {
-			return nil, err
+			return Model.ExpenseReport{}, err
 		}
 
-		year, month, _ := date.Date()
+		TotalMonth[val.CategoryID] = 0
 
-		if year == yearNow && month == monthNow {
+		for _, value := range expense {
 
-			TotalMonth = TotalMonth + int(value.Amount)
+			if val.CategoryID == value.Category {
+
+				date, err := time.Parse(layout, value.Date)
+				if err != nil {
+					return Model.ExpenseReport{}, err
+				}
+
+				year, month, _ := date.Date()
+
+				if year == yearNow && month == monthNow {
+
+					TotalMonth[val.CategoryID] += value.Amount
+				}
+			}
+
 		}
 
 	}
-	report = append(report, Model.ExpenseReport{
-		TotalAmount: float64(TotalMonth),
-		Category:    category,
-		Date:        time.Now().Format(layout),
-	})
 
 	// per Day
-	TotalDay := 0
-	for _, value := range expense {
+	TotalDay := make(map[string]float64, len(category))
 
-		date, err := time.Parse(layout, value.Date)
+	for _, val := range category {
+
+		expense, err := s.expenseRepo.GetExpenseByCategory(ctx, val.CategoryID, userID)
 		if err != nil {
-			return nil, err
+			return Model.ExpenseReport{}, err
 		}
 
-		year, month, day := date.Date()
+		TotalDay[val.CategoryID] = 0
 
-		if year == yearNow && month == monthNow && day == dayNow {
-			TotalDay += int(value.Amount)
+		for _, value := range expense {
+
+			if val.CategoryID == value.Category {
+
+				date, err := time.Parse(layout, value.Date)
+				if err != nil {
+					return Model.ExpenseReport{}, err
+				}
+
+				year, month, day := date.Date()
+				if year == yearNow && month == monthNow && day == dayNow {
+
+					TotalDay[val.CategoryID] += value.Amount
+				}
+			}
+
 		}
 
 	}
-
-	report = append(report, Model.ExpenseReport{
-		TotalAmount: float64(TotalDay),
-		Category:    category,
-		Date:        time.Now().Format(layout),
-	})
 
 	// per year
-	TotalYear := 0
-	for _, value := range expense {
 
-		date, err := time.Parse(layout, value.Date)
+	Totalyear := make(map[string]float64, len(category))
+
+	for _, val := range category {
+
+		expense, err := s.expenseRepo.GetExpenseByCategory(ctx, val.CategoryID, userID)
 		if err != nil {
-			return nil, err
+			return Model.ExpenseReport{}, err
 		}
 
-		year, _, _ := date.Date()
+		Totalyear[val.CategoryID] = 0
+		for _, value := range expense {
 
-		if year == yearNow {
-			TotalYear += int(value.Amount)
+			if val.CategoryID == value.Category {
+
+				date, err := time.Parse(layout, value.Date)
+				if err != nil {
+					return Model.ExpenseReport{}, err
+				}
+
+				year, _, _ := date.Date()
+
+				if year == yearNow {
+
+					Totalyear[val.CategoryID] += value.Amount
+				}
+			}
+
 		}
 
 	}
-	report = append(report, Model.ExpenseReport{
-		TotalAmount: float64(TotalYear),
-		Category:    category,
-		Date:        time.Now().Format(layout),
-	})
+
+	report = Model.ExpenseReport{
+		TotalMonth: TotalMonth,
+		TotalDay:   TotalDay,
+		TotalYear:  Totalyear,
+		Date:       time.Now().Format(layout),
+	}
 
 	return report, nil
 }

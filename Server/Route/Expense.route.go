@@ -13,7 +13,8 @@ import (
 func expenseRoute(rg *gin.RouterGroup, db *sqlx.DB) {
 
 	expenseRepo := Repo.NewExpenseRepository(db)
-	expenseService := Services.NewExpenseService(expenseRepo)
+	categoryRepo := Repo.NewCategoryRepository(db)
+	expenseService := Services.NewExpenseService(expenseRepo,categoryRepo)
 	expenseHandler := Handler.NewExpenseHandler(expenseRepo, expenseService)
 
 	expenses := rg.Group("/expenses")
