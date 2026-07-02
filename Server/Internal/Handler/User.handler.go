@@ -1,9 +1,9 @@
 package Handler
 
 import (
-	auth "PersonalExpenseTracking/Auth"
-	model "PersonalExpenseTracking/Model"
-	"PersonalExpenseTracking/Repo"
+	auth "PersonalExpenseTracking/internal/Auth"
+	model "PersonalExpenseTracking/internal/Model"
+	"PersonalExpenseTracking/internal/Repo"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

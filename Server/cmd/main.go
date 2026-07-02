@@ -3,10 +3,10 @@ package main
 import (
 	"log"
 
-	route "PersonalExpenseTracking/Route"
+	route "PersonalExpenseTracking/internal/Route"
 
 	// ws "PersonalExpenseTracking/WebSocket"
-	"PersonalExpenseTracking/db"
+	"PersonalExpenseTracking/internal/db"
 )
 
 func main() {

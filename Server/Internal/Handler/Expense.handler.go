@@ -1,9 +1,9 @@
 package Handler
 
 import (
-	"PersonalExpenseTracking/Model"
-	"PersonalExpenseTracking/Repo"
-	"PersonalExpenseTracking/Services"
+	"PersonalExpenseTracking/internal/Model"
+	"PersonalExpenseTracking/internal/Repo"
+	"PersonalExpenseTracking/internal/Services"
 	"log"
 
 	"net/http"
@@ -163,27 +163,22 @@ func (h *expenseHandler) GetReport(c *gin.Context) {
 	c.SSEvent("report", report)
 	c.Writer.Flush()
 
-	done := make(chan bool)
-	h.expenseChange = make(chan Model.Expense,)
+	h.expenseChange = make(chan Model.Expense)
 
 	for {
 		select {
-		case expense := <-h.expenseChange:
-			log.Default().Println(expense)
-			_, exists := c.Get("userID")
-			if !exists {
-				c.SSEvent("error", "unauthorized")
-				c.Writer.Flush()
-				done <- true
-				return
-			}
-			if expense.ExpenseID != "" {
-				c.SSEvent("Report", expense)
-				c.Writer.Flush()				
-			}
-		case <-done:
-			c.Writer.Flush()
-			return
+			case expense := <-h.expenseChange:
+				log.Default().Println(expense)
+				_, exists := c.Get("userID")
+				if !exists {
+					c.SSEvent("error", "unauthorized")
+					c.Writer.Flush()
+					return
+				}
+				if expense.ExpenseID != "" {
+					c.SSEvent("Report", expense)
+					c.Writer.Flush()				
+				}
 		}
 	}
 }
@@ -212,9 +207,7 @@ func (h *expenseHandler) CreateExpense(c *gin.Context) {
 
 	select {
 	case h.expenseChange <- expense:
-		log.Default().Println("expense sent to channel")
 	default:
-		log.Default().Println("channel is full")
 	}
 
 }

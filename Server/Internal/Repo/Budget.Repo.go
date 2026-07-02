@@ -1,7 +1,7 @@
 package Repo
 
 import (
-	"PersonalExpenseTracking/Model"
+	"PersonalExpenseTracking/internal/Model"
 	"context"
 
 	"github.com/jmoiron/sqlx"

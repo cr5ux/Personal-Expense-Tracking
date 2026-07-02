@@ -1,7 +1,7 @@
 package Handler
 
 import (
-	"PersonalExpenseTracking/Repo"
+	"PersonalExpenseTracking/internal/Repo"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

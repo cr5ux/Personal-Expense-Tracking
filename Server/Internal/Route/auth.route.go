@@ -1,8 +1,8 @@
 package Route
 
 import (
-	"PersonalExpenseTracking/Handler"
-	"PersonalExpenseTracking/Repo"
+	"PersonalExpenseTracking/internal/Handler"
+	"PersonalExpenseTracking/internal/Repo"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jmoiron/sqlx"

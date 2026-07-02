@@ -1,8 +1,8 @@
 package Services
 
 import (
-	"PersonalExpenseTracking/Model"
-	"PersonalExpenseTracking/Repo"
+	"PersonalExpenseTracking/internal/Model"
+	"PersonalExpenseTracking/internal/Repo"
 	"context"
 
 	"time"

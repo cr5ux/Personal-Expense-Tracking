@@ -4,17 +4,17 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/jmoiron/sqlx"
 
-	auth "PersonalExpenseTracking/Auth"
-	"PersonalExpenseTracking/Handler"
-	"PersonalExpenseTracking/Repo"
-	"PersonalExpenseTracking/Services"
+	auth "PersonalExpenseTracking/internal/Auth"
+	"PersonalExpenseTracking/internal/Handler"
+	"PersonalExpenseTracking/internal/Repo"
+	"PersonalExpenseTracking/internal/Services"
 )
 
 func expenseRoute(rg *gin.RouterGroup, db *sqlx.DB) {
 
 	expenseRepo := Repo.NewExpenseRepository(db)
 	categoryRepo := Repo.NewCategoryRepository(db)
-	expenseService := Services.NewExpenseService(expenseRepo,categoryRepo)
+	expenseService := Services.NewExpenseService(expenseRepo, categoryRepo)
 	expenseHandler := Handler.NewExpenseHandler(expenseRepo, expenseService)
 
 	expenses := rg.Group("/expenses")

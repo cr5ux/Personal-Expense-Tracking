@@ -1,8 +1,8 @@
 package Handler
 
 import (
-	"PersonalExpenseTracking/Model"
-	"PersonalExpenseTracking/Repo"
+	"PersonalExpenseTracking/internal/Model"
+	"PersonalExpenseTracking/internal/Repo"
 	"net/http"
 	"strconv"
 
