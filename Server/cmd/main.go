@@ -3,10 +3,12 @@ package main
 import (
 	"log"
 
-	route "PersonalExpenseTracking/internal/Route"
+	auth "PersonalExpenseTracking/Internal/Auth"
+	config "PersonalExpenseTracking/Internal/Config"
+	route "PersonalExpenseTracking/Internal/Route"
 
 	// ws "PersonalExpenseTracking/WebSocket"
-	"PersonalExpenseTracking/internal/db"
+	"PersonalExpenseTracking/Internal/db"
 )
 
 func main() {
@@ -19,7 +21,14 @@ func main() {
 
 	log.Println("connected to database successfully")
 
-	r := route.Setup(database)
+	cfg := config.Load()
+
+	oidcService, err := auth.NewOIDCService(cfg)
+	if err != nil {
+		log.Fatalf("could not create OIDC service: %v", err)
+	}
+	r := route.Setup(database, oidcService, cfg)
+
 	// r := ws.Setup(database)
 
 	// userRepo := Repo.NewUserRepository(database)

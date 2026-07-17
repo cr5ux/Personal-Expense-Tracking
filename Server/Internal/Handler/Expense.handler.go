@@ -1,9 +1,9 @@
 package Handler
 
 import (
-	"PersonalExpenseTracking/internal/Model"
-	"PersonalExpenseTracking/internal/Repo"
-	"PersonalExpenseTracking/internal/Services"
+	"PersonalExpenseTracking/Internal/Model"
+	"PersonalExpenseTracking/Internal/Repo"
+	"PersonalExpenseTracking/Internal/Services"
 	"log"
 
 	"net/http"

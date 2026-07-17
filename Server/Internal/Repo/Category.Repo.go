@@ -1,7 +1,8 @@
 package Repo
 
 import (
-	model "PersonalExpenseTracking/internal/Model"
+	model "PersonalExpenseTracking/Internal/Model"
+	"log"
 
 	"github.com/jmoiron/sqlx"
 
@@ -47,6 +48,7 @@ func (repo *categoryRepository) GetByName(ctx context.Context, name string) (*mo
 
 	err := repo.db.GetContext(ctx, &CategoryModel, query, CategoryName)
 	if err != nil {
+		log.Default().Println(err)
 		return nil, err
 	}
 
@@ -64,6 +66,8 @@ func (repo *categoryRepository) GetAll(ctx context.Context) ([]*model.Category, 
 	if err != nil {
 		return nil, err
 	}
+
+	log.Default().Println("CategoriesModel", CategoriesModel)
 
 	return CategoriesModel, nil
 

@@ -4,10 +4,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/jmoiron/sqlx"
 
-	auth "PersonalExpenseTracking/internal/Auth"
-	"PersonalExpenseTracking/internal/Handler"
-	"PersonalExpenseTracking/internal/Repo"
-	"PersonalExpenseTracking/internal/Services"
+	auth "PersonalExpenseTracking/Internal/Auth"
+	"PersonalExpenseTracking/Internal/Handler"
+	"PersonalExpenseTracking/Internal/Repo"
+	"PersonalExpenseTracking/Internal/Services"
 )
 
 func expenseRoute(rg *gin.RouterGroup, db *sqlx.DB) {

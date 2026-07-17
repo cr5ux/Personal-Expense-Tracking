@@ -1,7 +1,7 @@
 package WebSocket
 
 import (
-	auth "PersonalExpenseTracking/Auth"
+	auth "PersonalExpenseTracking/Internal/Auth"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jmoiron/sqlx"

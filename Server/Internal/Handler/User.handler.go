@@ -1,9 +1,9 @@
 package Handler
 
 import (
-	auth "PersonalExpenseTracking/internal/Auth"
-	model "PersonalExpenseTracking/internal/Model"
-	"PersonalExpenseTracking/internal/Repo"
+	auth "PersonalExpenseTracking/Internal/Auth"
+	model "PersonalExpenseTracking/Internal/Model"
+	"PersonalExpenseTracking/Internal/Repo"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -138,12 +138,20 @@ func (handler *UserHandler) Login(context *gin.Context) {
 	}
 
 	if userID != "" {
-		accessToken, err := auth.CreateAccessToken(userID)
+		accessToken, err := auth.CreateAccessToken(&auth.JWTClaims{
+			UserID: userID,
+			Email:  "",
+			Role:   []string{},
+		})
 		if err != nil {
 			context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
-		refreshToken, err := auth.CreateRefreshToken(userID)
+		refreshToken, err := auth.CreateRefreshToken(&auth.JWTClaims{
+			UserID: userID,
+			Email:  "",
+			Role:   []string{},
+		})
 		if err != nil {
 			context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
@@ -166,7 +174,11 @@ func (handler *UserHandler) RefreshToken(context *gin.Context) {
 		return
 	}
 
-	AccessToken, err := auth.CreateAccessToken(claims.UserID)
+	AccessToken, err := auth.CreateAccessToken(&auth.JWTClaims{
+		UserID: claims.UserID,
+		Email:  claims.Email,
+		Role:   claims.Role,
+	})
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

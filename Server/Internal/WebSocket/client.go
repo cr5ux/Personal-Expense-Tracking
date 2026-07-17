@@ -1,7 +1,7 @@
 package WebSocket
 
 import (
-	"PersonalExpenseTracking/Actions"
+	"PersonalExpenseTracking/Internal/Actions"
 	"encoding/json"
 
 	"github.com/gorilla/websocket"

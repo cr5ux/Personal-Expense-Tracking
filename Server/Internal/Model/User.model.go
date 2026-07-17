@@ -7,3 +7,11 @@ type User struct {
 	Username string `json:"Username" db:"Username"`
 	Password string `json:"Password" db:"Password"`
 }
+
+type LoginResponse struct {
+	UserID       string   `json:"UserID" binding:"required"`
+	Email        string   `json:"Email" binding:"required"`
+	Role         []string `json:"Role" binding:"required"`
+	AccessToken  string   `json:"AccessToken" binding:"required"`
+	RefreshToken string   `json:"RefreshToken" binding:"required"`
+}

@@ -1,8 +1,8 @@
 package Actions
 
 import (
-	"PersonalExpenseTracking/Model"
-	"PersonalExpenseTracking/Repo"
+	"PersonalExpenseTracking/Internal/Model"
+	"PersonalExpenseTracking/Internal/Repo"
 
 	"context"
 )

@@ -1,7 +1,7 @@
 package Handler
 
 import (
-	"PersonalExpenseTracking/internal/Repo"
+	"PersonalExpenseTracking/Internal/Repo"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -18,7 +18,7 @@ func NewCategoryHandler(repo Repo.CategoryRepository) *CategoryHandler {
 func (handler *CategoryHandler) GetByID(context *gin.Context) {
 
 	id := context.Param("id")
-	ctx:=context.Request.Context()
+	ctx := context.Request.Context()
 
 	_, exists := context.Get("userID")
 	if !exists {
@@ -26,16 +26,12 @@ func (handler *CategoryHandler) GetByID(context *gin.Context) {
 		return
 	}
 
-	category, err := handler.repo.GetByID(ctx,id)
+	category, err := handler.repo.GetByID(ctx, id)
 	if err != nil {
-		context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	// context.Header("Content-Type", "text/event-stream")
-	// context.Header("Cache-Control", "no-cache")
-	// context.Header("Connection", "keep-alive")
-	// context.Header("Transfer-Encoding", "chunked")
 	context.JSON(http.StatusOK, category)
 
 }
@@ -43,15 +39,15 @@ func (handler *CategoryHandler) GetByID(context *gin.Context) {
 func (handler *CategoryHandler) GetByName(context *gin.Context) {
 
 	name := context.Param("name")
-	ctx:=context.Request.Context()
-	
+	ctx := context.Request.Context()
+
 	_, exists := context.Get("userID")
 	if !exists {
 		context.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
 		return
 	}
 
-	category, err := handler.repo.GetByName(ctx,name)
+	category, err := handler.repo.GetByName(ctx, name)
 
 	if err != nil {
 		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -63,7 +59,7 @@ func (handler *CategoryHandler) GetByName(context *gin.Context) {
 
 func (handler *CategoryHandler) GetAll(context *gin.Context) {
 
-	ctx:=context.Request.Context()
+	ctx := context.Request.Context()
 
 	_, exists := context.Get("userID")
 	if !exists {

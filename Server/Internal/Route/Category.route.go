@@ -4,9 +4,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/jmoiron/sqlx"
 
-	auth "PersonalExpenseTracking/internal/Auth"
-	"PersonalExpenseTracking/internal/Handler"
-	"PersonalExpenseTracking/internal/Repo"
+	auth "PersonalExpenseTracking/Internal/Auth"
+	"PersonalExpenseTracking/Internal/Handler"
+	"PersonalExpenseTracking/Internal/Repo"
 )
 
 func categoryRoute(rg *gin.RouterGroup, db *sqlx.DB) {

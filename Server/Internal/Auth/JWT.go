@@ -10,20 +10,11 @@ import (
 var secretKey = []byte("secretKey")
 var refreshKey = []byte("refreshKey")
 
-type Claims struct {
-	UserID string `json:"UserID"`
-	Email  string `json:"Email"`
-	jwt.RegisteredClaims
-}
+func CreateAccessToken(claims *JWTClaims) (string, error) {
 
-func CreateAccessToken(userID string) (string, error) {
-
-	claims := Claims{
-		UserID: userID,
-		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
-		},
+	claims.RegisteredClaims = jwt.RegisteredClaims{
+		ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
+		IssuedAt:  jwt.NewNumericDate(time.Now()),
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
@@ -32,14 +23,11 @@ func CreateAccessToken(userID string) (string, error) {
 
 }
 
-func CreateRefreshToken(userID string) (string, error) {
+func CreateRefreshToken(claims *JWTClaims) (string, error) {
 
-	claims := Claims{
-		UserID: userID,
-		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(7 * 24 * time.Hour)),
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
-		},
+	claims.RegisteredClaims = jwt.RegisteredClaims{
+		ExpiresAt: jwt.NewNumericDate(time.Now().Add(7 * 24 * time.Hour)),
+		IssuedAt:  jwt.NewNumericDate(time.Now()),
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
@@ -47,21 +35,19 @@ func CreateRefreshToken(userID string) (string, error) {
 	return token.SignedString(refreshKey)
 }
 
-
-
-func ValidateAccessToken(tokenString string) (*Claims, error) {
+func ValidateAccessToken(tokenString string) (*JWTClaims, error) {
 
 	return ValidateToken(tokenString, secretKey)
 }
 
-func ValidateRefreshToken(tokenString string) (*Claims, error) {
+func ValidateRefreshToken(tokenString string) (*JWTClaims, error) {
 
 	return ValidateToken(tokenString, refreshKey)
 }
 
-func ValidateToken(tokenString string, key []byte) (*Claims, error) {
+func ValidateToken(tokenString string, key []byte) (*JWTClaims, error) {
 
-	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (any, error) {
+	token, err := jwt.ParseWithClaims(tokenString, &JWTClaims{}, func(token *jwt.Token) (any, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, errors.New("unexpected signing method")
 		}
@@ -72,7 +58,7 @@ func ValidateToken(tokenString string, key []byte) (*Claims, error) {
 		return nil, err
 	}
 
-	claims, ok := token.Claims.(*Claims)
+	claims, ok := token.Claims.(*JWTClaims)
 	if !ok {
 		return nil, errors.New("invalid token claims")
 	}

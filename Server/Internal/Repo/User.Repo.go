@@ -1,7 +1,7 @@
 package Repo
 
 import (
-	model "PersonalExpenseTracking/internal/Model"
+	model "PersonalExpenseTracking/Internal/Model"
 	"context"
 
 	"github.com/jmoiron/sqlx"
@@ -47,44 +47,44 @@ func (r *userRepository) CreateUser(ctx context.Context, user *model.User) (stri
 
 func (r *userRepository) GetUserByID(ctx context.Context, id string) (*model.User, error) {
 
-	var users []model.User
+	var users model.User
 	query := `SELECT * FROM "Users" WHERE "Users_PK_UserID" = $1`
 
-	err := r.db.SelectContext(ctx, &users, query, id)
+	err := r.db.GetContext(ctx, &users, query, id)
 
 	if err != nil {
 		return nil, err
 	}
 
-	return &users[0], nil
+	return &users, nil
 }
 
 func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (*model.User, error) {
 
-	var users []model.User
+	var users model.User
 	query := `SELECT * FROM "Users" WHERE "Email" = $1`
 
-	err := r.db.SelectContext(ctx, &users, query, email)
+	err := r.db.GetContext(ctx, &users, query, email)
 
 	if err != nil {
 		return nil, err
 	}
 
-	return &users[0], nil
+	return &users, nil
 }
 
 func (r *userRepository) GetUserByUsername(ctx context.Context, username string) (*model.User, error) {
 
-	var users []model.User
+	var users model.User
 	query := `SELECT * FROM "Users" WHERE "Username" = $1`
 
-	err := r.db.SelectContext(ctx, &users, query, username)
+	err := r.db.GetContext(ctx, &users, query, username)
 
 	if err != nil {
 		return nil, err
 	}
 
-	return &users[0], nil
+	return &users, nil
 }
 
 func (r *userRepository) UpdateUser(ctx context.Context, user *model.User) (string, error) {
@@ -107,11 +107,11 @@ func (r *userRepository) Login(ctx context.Context, username, password string) (
 
 	query := `SELECT "Users_PK_UserID" FROM "Users" WHERE "Username" = $1 AND "Password" = $2`
 
-	var UserID []string
-	err := r.db.SelectContext(ctx, &UserID, query, username, password)
+	var UserID string
+	err := r.db.GetContext(ctx, &UserID, query, username, password)
 	if err != nil {
 		return "Error logging in", err
 	}
 
-	return UserID[0], nil
+	return UserID, nil
 }

@@ -1,7 +1,7 @@
 package WebSocket
 
 import (
-	"PersonalExpenseTracking/Model"
+	"PersonalExpenseTracking/Internal/Model"
 	"context"
 	"encoding/json"
 	"log"

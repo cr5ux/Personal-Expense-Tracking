@@ -1,9 +1,10 @@
 package Actions
 
 import (
-	"PersonalExpenseTracking/Model"
-	"PersonalExpenseTracking/Repo"
 	"context"
+
+	"PersonalExpenseTracking/Internal/Model"
+	"PersonalExpenseTracking/Internal/Repo"
 )
 
 type BudgetAction struct {

@@ -1,9 +1,9 @@
 package WebSocket
 
 import (
-	"PersonalExpenseTracking/Actions"
-	"PersonalExpenseTracking/Repo"
-	"PersonalExpenseTracking/Services"
+	"PersonalExpenseTracking/Internal/Actions"
+	"PersonalExpenseTracking/Internal/Repo"
+	"PersonalExpenseTracking/Internal/Services"
 
 	"net/http"
 
