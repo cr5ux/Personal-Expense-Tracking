@@ -1,0 +1,91 @@
+<main class="main">
+    <header class="top" id="overview">
+        <div>
+            <h1>Welcome back</h1>
+            <p class="sub">Overview</p>
+        </div>
+        <div class="stamp">
+            Balance
+            <strong>{{ remaining() | number:'1.2-2' }}</strong>
+        </div>
+    </header>
+
+    @if (errorMsg()) {
+    <p class="page-error">{{ errorMsg() }}</p>
+    }
+
+    <div class="stat-row">
+        <div class="stat-card">
+            <p class="label">Total Spent</p>
+            <p class="value">{{ totalSpent() | number:'1.2-2' }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="label">Total Budget</p>
+            <p class="value">{{ totalBudget() | number:'1.2-2' }}</p>
+        </div>
+        <div class="stat-card remaining">
+            <p class="label">Remaining</p>
+            <p class="value">{{ remaining() | number:'1.2-2' }}</p>
+        </div>
+    </div>
+
+    <section>
+        <h2 class="section-title">Budgets by category</h2>
+        @for (b of budgetProgress(); track b.category) {
+        <div class="budget-row">
+            <span class="cat">{{ b.category }}</span>
+            <div class="bar-track">
+                <div class="bar-fill" [class.over]="b.over" [style.width.%]="b.percent"></div>
+            </div>
+            <span class="amt">{{ b.spent | number:'1.0-0' }} / {{ b.limit | number:'1.0-0' }}</span>
+        </div>
+        } @empty {
+        <p class="empty-note">No budgets set yet.</p>
+        }
+    </section>
+    <section>
+        <a routerLink="/budget/new" class="submit-btn">+ Budget</a>
+        <a routerLink="/expense/new" class="submit-btn">+ Expense</a>
+    </section>
+    <section>
+        <form [formGroup]="form">
+            <div class="field">
+                <label for="date">Date</label>
+                <input id="date" type="date" formControlName="date" (change)="onDateChange()" />
+            </div>
+        </form>
+    </section>
+    <section id="history">
+        <h2 class="section-title">Expense history</h2>
+        @if (loading()) {
+        <p class="empty-note">Loading…</p>
+        } @else {
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th style="text-align:right">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (expense of expenseByCategory(); track $index) {
+                    @for (ex of expense.expense; track ex.ExpenseID) {
+                        <tr>
+                            <td><span class="chip">{{ expense.category }}</span></td>
+                            <td>{{ convertDateToDDMMYYYY(ex.Date) }}</td>
+                            <td>{{ ex.Description }}</td>
+                            <td class="amount-cell">-{{ ex.Amount | number:'1.2-2' }}</td>
+                        </tr>
+                    }
+                } @empty {
+                <tr>
+                    <td colspan="4" class="empty-note">No expenses yet.</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        }
+    </section>
+</main>
