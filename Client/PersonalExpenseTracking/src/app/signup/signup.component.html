@@ -1,0 +1,67 @@
+<div class="login-shell">
+    <div class="tape-panel">
+        <div class="perforation"></div>
+        <h2 class="brand">Ledger</h2>
+        <p class="brand-tagline">keep the count</p>
+    </div>
+
+    <div class="form-panel">
+        <p class="eyebrow">Register Account</p>
+        <h1>Welcome back</h1>
+        <p class="subtext">Signup to see where your money went.</p>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+            <div class="field">
+                <label for="fullname">FullName</label>
+                <input id="fullname" type="text" formControlName="fullname" />
+                @if (form.controls.fullname.touched && form.controls.fullname.invalid) {
+                <span class="field-error">Enter a valid FullName</span>
+                }
+            </div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" formControlName="email" placeholder="user@example.com" />
+                @if (form.controls.email.touched && form.controls.email.invalid) {
+                <span class="field-error">Enter a valid Email</span>
+                }
+            </div>
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" type="text" formControlName="username" />
+                @if (form.controls.username.touched && form.controls.username.invalid) {
+                <span class="field-error">Enter a valid username</span>
+                }
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" type="password" formControlName="password" placeholder="••••••••" />
+                @if (form.controls.password.touched && form.controls.password.invalid) {
+                <span class="field-error">Min 8 characters</span>
+                }
+            </div>
+
+            <div class="field">
+                <label for="password">Confirm Password</label>
+                <input id="password" type="password" formControlName="confirmPassword" placeholder="••••••••" />
+                @if (form.controls.password.touched && form.controls.password.invalid) {
+                <span class="field-error">Min 8 characters</span>
+                }
+            </div>
+
+            @if (errorMsg()) {
+            <p class="field-error form-error">{{ errorMsg() }}</p>
+            }
+
+            <button class="submit-btn" type="submit" [disabled]="loading()">
+                {{ loading() ? 'Logging in…' : 'Log in' }}
+            </button>
+        </form>
+
+        <div class="divider-row">
+            <span>Have and existing Account?</span>
+            <a routerLink="/login">Login</a>
+        </div>
+    </div>
+</div>

@@ -1,1 +1,44 @@
-<p>login works!</p>
+<div class="login-shell">
+    <div class="tape-panel">
+        <div class="perforation"></div>
+        <h2 class="brand">Ledger</h2>
+        <p class="brand-tagline">keep the count</p>
+    </div>
+
+    <div class="form-panel">
+        <p class="eyebrow">Account access</p>
+        <h1>Welcome back</h1>
+        <p class="subtext">Log in to see where your money went.</p>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" type="text" formControlName="username" />
+                @if (form.controls.username.touched && form.controls.username.invalid) {
+                <span class="field-error">Enter a valid username</span>
+                }
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" type="password" formControlName="password" placeholder="••••••••" />
+                @if (form.controls.password.touched && form.controls.password.invalid) {
+                <span class="field-error">Min 8 characters</span>
+                }
+            </div>
+
+            @if (errorMsg()) {
+            <p class="field-error form-error">{{ errorMsg() }}</p>
+            }
+
+            <button class="submit-btn" type="submit" [disabled]="loading()">
+                {{ loading() ? 'Logging in…' : 'Log in' }}
+            </button>
+        </form>
+
+        <div class="divider-row">
+            <span>New here?</span>
+            <a routerLink="/signup">Create an account</a>
+        </div>
+    </div>
+</div>
