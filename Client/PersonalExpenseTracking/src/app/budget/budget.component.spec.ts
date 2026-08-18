@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BudgetFormComponent } from './budget-form.component';
+import { BudgetComponent } from './budget.component';
 
-describe('BudgetFormComponent', () => {
-  let component: BudgetFormComponent;
-  let fixture: ComponentFixture<BudgetFormComponent>;
+describe('BudgetComponent', () => {
+  let component: BudgetComponent;
+  let fixture: ComponentFixture<BudgetComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BudgetFormComponent]
+      imports: [BudgetComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(BudgetFormComponent);
+    fixture = TestBed.createComponent(BudgetComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

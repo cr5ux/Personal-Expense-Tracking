@@ -1,0 +1,36 @@
+<main class="page">
+    <a class="back-link" routerLink="/dashboard">&larr; Back to overview</a>
+
+    <div class="index-card">
+        <p class="eyebrow">New budget</p>
+        <h1>Set Budget</h1>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+            <div class="field">
+                <label for="setDate">SetDate</label>
+                <input id="setDate" type="date" formControlName="setDate" />
+                @if (form.controls.setDate.touched && form.controls.setDate.invalid) {
+                <span class="field-error">Enter a valid Date</span>
+                }
+            </div>
+
+            <div class="field">
+                <label for="amount">Amount</label>
+                <input id="amount" type="number" formControlName="amount" placeholder="10000" />
+                @if (form.controls.amount.touched && form.controls.amount.invalid) {
+                <span class="field-error">Enter a valid Amount</span>
+                }
+            </div>
+
+            @if (errorMsg()) {
+            <p class="field-error form-error">{{ errorMsg() }}</p>
+            }
+
+            <button class="submit-btn" type="submit" [disabled]="loading()">
+                {{ loading() ? 'Creating Budget…' : 'Budget Created' }}
+            </button>
+        </form>
+
+    </div>
+</main>
