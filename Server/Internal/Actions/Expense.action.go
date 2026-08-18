@@ -6,6 +6,7 @@ import (
 	"PersonalExpenseTracking/Internal/Services"
 	"context"
 	"log"
+	"time"
 )
 
 type ExpenseAction struct {
@@ -41,7 +42,11 @@ func (e *ExpenseAction) GetByAmount(ctx context.Context, amount float64, userID 
 func (e *ExpenseAction) GetByCategory(ctx context.Context, category string, userID string) ([]*Model.Expense, error) {
 
 	log.Println(category, userID)
-	return e.repo.GetExpenseByCategory(ctx, category, userID)
+	request := Model.ExpenseByCateoryRequestDTO{
+		Category: category,
+		Date:     time.Now().Format("2006-01-02T00:00:00Z"),
+	}
+	return e.repo.GetExpenseByCategory(ctx, request, userID)
 }
 
 func (e *ExpenseAction) GetReport(ctx context.Context, userID string) (Model.ExpenseReport, error) {
@@ -49,9 +54,9 @@ func (e *ExpenseAction) GetReport(ctx context.Context, userID string) (Model.Exp
 	return e.service.GetReport(ctx, userID)
 }
 
-func (e *ExpenseAction) CreateExpense(ctx context.Context, expense *Model.Expense) (string, error) {
+func (e *ExpenseAction) CreateExpense(ctx context.Context, expense *Model.ExpenseCreateDTO, userID string) (Model.Expense, error) {
 
-	return e.repo.CreateExpense(ctx, expense)
+	return e.repo.CreateExpense(ctx, expense, userID)
 }
 
 func (e *ExpenseAction) UpdateExpense(ctx context.Context, expense *Model.Expense) (string, error) {

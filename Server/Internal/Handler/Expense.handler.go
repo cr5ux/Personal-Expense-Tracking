@@ -98,6 +98,11 @@ func (h *expenseHandler) GetByDate(c *gin.Context) {
 func (h *expenseHandler) GetByCategory(c *gin.Context) {
 
 	category := c.Query("category")
+	date := c.Query("date")
+
+	var dto Model.ExpenseByCateoryRequestDTO
+	dto.Category = category
+	dto.Date = date
 
 	userID, exists := c.Get("userID")
 	if !exists {
@@ -106,7 +111,7 @@ func (h *expenseHandler) GetByCategory(c *gin.Context) {
 	}
 	ctx := c.Request.Context()
 
-	expenses, err := h.repo.GetExpenseByCategory(ctx, category, userID.(string))
+	expenses, err := h.repo.GetExpenseByCategory(ctx, dto, userID.(string))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -167,26 +172,26 @@ func (h *expenseHandler) GetReport(c *gin.Context) {
 
 	for {
 		select {
-			case expense := <-h.expenseChange:
-				log.Default().Println(expense)
-				_, exists := c.Get("userID")
-				if !exists {
-					c.SSEvent("error", "unauthorized")
-					c.Writer.Flush()
-					return
-				}
-				if expense.ExpenseID != "" {
-					c.SSEvent("Report", expense)
-					c.Writer.Flush()				
-				}
+		case expense := <-h.expenseChange:
+			log.Default().Println(expense)
+			_, exists := c.Get("userID")
+			if !exists {
+				c.SSEvent("error", "unauthorized")
+				c.Writer.Flush()
+				return
+			}
+			if expense.ExpenseID != "" {
+				c.SSEvent("Report", expense)
+				c.Writer.Flush()
+			}
 		}
 	}
 }
 
 func (h *expenseHandler) CreateExpense(c *gin.Context) {
 
-	var expense Model.Expense
-	_, exists := c.Get("userID")
+	var expense Model.ExpenseCreateDTO
+	userID, exists := c.Get("userID")
 	if !exists {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
 		return
@@ -198,15 +203,23 @@ func (h *expenseHandler) CreateExpense(c *gin.Context) {
 	}
 
 	ctx := c.Request.Context()
-	message, err := h.repo.CreateExpense(ctx, &expense)
+	expenses, err := h.repo.CreateExpense(ctx, &expense, userID.(string))
 	if err != nil {
+		log.Default().Println("error", err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, message)
+	c.JSON(http.StatusOK, expenses)
 
 	select {
-	case h.expenseChange <- expense:
+	case h.expenseChange <- Model.Expense{
+		ExpenseID:   expenses.ExpenseID,
+		Amount:      expenses.Amount,
+		Category:    expenses.Category,
+		Description: expenses.Description,
+		Date:        expenses.Date,
+		UserID:      userID.(string),
+	}:
 	default:
 	}
 

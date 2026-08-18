@@ -15,3 +15,15 @@ type ExpenseReport struct {
 	TotalDay   map[string]float64 `json:"TotalDay"`
 	Date       string             `json:"Date"`
 }
+
+type ExpenseByCateoryRequestDTO struct {
+	Category string `json:"Category"`
+	Date     string `json:"Date"`
+}
+
+type ExpenseCreateDTO struct {
+	Amount      float64 `json:"Amount"`
+	Date        string  `json:"Date"`
+	Category    string  `json:"Category"`
+	Description string  `json:"Description"`
+}

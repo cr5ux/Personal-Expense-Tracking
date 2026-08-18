@@ -29,7 +29,8 @@ func (s *expenseServices) GetReport(ctx context.Context, userID string) (Model.E
 
 	layout := "2006-01-02T00:00:00Z"
 
-	yearNow, monthNow, dayNow := time.Now().Date()
+	now := time.Now()
+	yearNow, monthNow, dayNow := now.Date()
 
 	category, err := s.categoryRepo.GetAll(ctx)
 	if err != nil {
@@ -41,7 +42,7 @@ func (s *expenseServices) GetReport(ctx context.Context, userID string) (Model.E
 
 	for _, val := range category {
 
-		expense, err := s.expenseRepo.GetExpenseByCategory(ctx, val.CategoryID, userID)
+		expense, err := s.expenseRepo.GetExpenseByCategory(ctx, Model.ExpenseByCateoryRequestDTO{Category: val.CategoryID, Date: now.Format(layout)}, userID)
 		if err != nil {
 			return Model.ExpenseReport{}, err
 		}
@@ -74,7 +75,7 @@ func (s *expenseServices) GetReport(ctx context.Context, userID string) (Model.E
 
 	for _, val := range category {
 
-		expense, err := s.expenseRepo.GetExpenseByCategory(ctx, val.CategoryID, userID)
+		expense, err := s.expenseRepo.GetExpenseByCategory(ctx, Model.ExpenseByCateoryRequestDTO{Category: val.CategoryID, Date: now.Format(layout)}, userID)
 		if err != nil {
 			return Model.ExpenseReport{}, err
 		}
@@ -107,7 +108,7 @@ func (s *expenseServices) GetReport(ctx context.Context, userID string) (Model.E
 
 	for _, val := range category {
 
-		expense, err := s.expenseRepo.GetExpenseByCategory(ctx, val.CategoryID, userID)
+		expense, err := s.expenseRepo.GetExpenseByCategory(ctx, Model.ExpenseByCateoryRequestDTO{Category: val.CategoryID, Date: now.Format(layout)}, userID)
 		if err != nil {
 			return Model.ExpenseReport{}, err
 		}
