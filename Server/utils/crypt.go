@@ -5,6 +5,9 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
 	"errors"
 	"io"
 )
@@ -58,4 +61,20 @@ func Decrypt(data string, key string) (string, error) {
 	padding := int(ciphertext[len(ciphertext)-1])
 	return string(ciphertext[:len(ciphertext)-padding]), nil
 
+}
+
+func Hash(refreshToken string) (string, error) {
+	hasher := sha256.New()
+	hasher.Write([]byte(refreshToken))
+	// Returns a fixed 64-character hex string
+	return hex.EncodeToString(hasher.Sum(nil)), nil
+}
+
+func CheckHash(sessionToken, Tokenhash string) bool {
+	hasher := sha256.New()
+	hasher.Write([]byte(sessionToken))
+	currentHash := hex.EncodeToString(hasher.Sum(nil))
+
+	// Constant-time comparison prevents timing attacks
+	return subtle.ConstantTimeCompare([]byte(Tokenhash), []byte(currentHash)) == 1
 }

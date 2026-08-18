@@ -23,13 +23,14 @@ func authRoutes(rg *gin.RouterGroup, db *sqlx.DB, oidc *auth.OIDCService, cfg *c
 	repo := Repo.NewUserRepository(db)
 	handler := Handler.NewUserHandler(repo)
 
-	session := Repo.NewSessionRepo()
+	session := Repo.NewSessionRepo(db)
 	service := Services.NewAuthService(oidc, repo, session, cfg)
 	authHandler := Handler.NewAuthHandler(*service)
 
 	auths := rg.Group("/auth")
 	{
 		auths.POST("/login", handler.Login)
+		auths.GET("/me", auth.Middleware(), handler.Me)
 		auths.POST("/refresh", handler.RefreshToken)
 		auths.POST("/logout", handler.Logout)
 

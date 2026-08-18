@@ -4,6 +4,7 @@ import (
 	auth "PersonalExpenseTracking/Internal/Auth"
 	model "PersonalExpenseTracking/Internal/Model"
 	"PersonalExpenseTracking/Internal/Repo"
+	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -164,9 +165,35 @@ func (handler *UserHandler) Login(context *gin.Context) {
 
 }
 
+func (handler *UserHandler) Me(context *gin.Context) {
+
+	userID, exists := context.Get("userID")
+	if !exists {
+		context.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
+	id := userID
+	ctx := context.Request.Context()
+
+	user, err := handler.repo.GetUserByID(ctx, id.(string))
+	if err != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	context.JSON(http.StatusOK, user)
+}
+
 func (handler *UserHandler) RefreshToken(context *gin.Context) {
 
-	token := context.Query("refreshToken")
+	// token := context.Query("refreshToken")
+	token, err := context.Cookie("refreshToken")
+	if err != nil {
+		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		log.Default().Println("invalid", err)
+		return
+	}
 
 	claims, err := auth.ValidateRefreshToken(token)
 	if err != nil {
@@ -184,7 +211,12 @@ func (handler *UserHandler) RefreshToken(context *gin.Context) {
 		return
 	}
 
-	context.JSON(http.StatusOK, gin.H{"accessToken": AccessToken})
+	// context.JSON(http.StatusOK, gin.H{"accessToken": AccessToken})
+
+	context.SetCookie("accessToken", AccessToken, 60*15, "/", "", false, true)
+	context.SetCookie("refreshToken", token, 60*60*24*7, "/", "", false, true)
+
+	context.JSON(http.StatusOK, gin.H{"Message": "Successful"})
 
 }
 

@@ -67,8 +67,6 @@ func (repo *categoryRepository) GetAll(ctx context.Context) ([]*model.Category, 
 		return nil, err
 	}
 
-	log.Default().Println("CategoriesModel", CategoriesModel)
-
 	return CategoriesModel, nil
 
 }

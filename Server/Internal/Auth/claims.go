@@ -7,6 +7,8 @@ type OIDCClaims struct {
 	Email  string   `json:"email"`
 	Name   string   `json:"name"`
 	Groups []string `json:"groups"`
+	// AMR contains authentication methods used (e.g., "pwd", "mfa", "hwk").
+	AMR []string `json:"amr"`
 }
 
 type JWTClaims struct {

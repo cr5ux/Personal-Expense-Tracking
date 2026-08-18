@@ -7,6 +7,8 @@ import (
 	"PersonalExpenseTracking/Internal/Repo"
 	"PersonalExpenseTracking/utils"
 	"errors"
+	"log"
+	"slices"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -70,6 +72,14 @@ func (s *AuthService) Authenticate(c *gin.Context) (Model.LoginResponse, error) 
 		return Model.LoginResponse{}, err
 	}
 
+	log.Default().Println("MicrosoftClaim", MicrosoftClaim)
+
+	//verify MFA
+
+	if !slices.Contains(MicrosoftClaim.AMR, "mfa") {
+		return Model.LoginResponse{}, errors.New("MFA is required")
+	}
+
 	// Finduser
 
 	user, err := s.repo.GetUserByEmail(c, MicrosoftClaim.Email)
@@ -98,20 +108,24 @@ func (s *AuthService) Authenticate(c *gin.Context) (Model.LoginResponse, error) 
 	}
 
 	// store session
-	cipher, err := utils.Encrypt(refreshToken, s.cfg.CryptKey)
+	hash, err := utils.Hash(refreshToken)
 	if err != nil {
 		return Model.LoginResponse{}, err
 	}
 
 	session := Model.Session{
-		SessionID:    uuid.New().String(),
+		SessionID:    uuid.NewString()[:5],
 		UserID:       user.UserID,
-		RefreshToken: cipher,
+		RefreshToken: hash,
 		ExpiresAt:    time.Now().Add(7 * 24 * time.Hour),
 		CreatedAt:    time.Now(),
 		Revoked:      false,
 	}
-	s.session.CreateSession(c, session)
+	message, err := s.session.CreateSession(c, session)
+	if err != nil {
+		return Model.LoginResponse{}, err
+	}
+	log.Default().Println(message)
 
 	// prepare Response
 	loginReponse := Model.LoginResponse{
@@ -122,6 +136,8 @@ func (s *AuthService) Authenticate(c *gin.Context) (Model.LoginResponse, error) 
 		RefreshToken: refreshToken,
 	}
 
+	log.Default().Println("login repsonse Autehnticate", loginReponse)
+
 	return loginReponse, nil
 
 }
@@ -130,6 +146,11 @@ func (s *AuthService) RefreshToken(context *gin.Context) (Model.LoginResponse, e
 
 	token := context.Query("refreshToken")
 
+	tokenHash, err := utils.Hash(token)
+	if err != nil {
+		return Model.LoginResponse{}, err
+	}
+
 	// Retrieve the Claim
 	claims, err := auth.ValidateRefreshToken(token)
 	if err != nil {
@@ -137,7 +158,7 @@ func (s *AuthService) RefreshToken(context *gin.Context) (Model.LoginResponse, e
 	}
 
 	// Check Session
-	session, err := s.session.GetActiveSession(context, token)
+	session, err := s.session.GetActiveSession(context, tokenHash)
 	if err != nil {
 		return Model.LoginResponse{}, err
 	}
@@ -147,7 +168,18 @@ func (s *AuthService) RefreshToken(context *gin.Context) (Model.LoginResponse, e
 	}
 
 	if session.ExpiresAt.Before(time.Now()) {
+		s.session.RevokeSession(context, session.SessionID)
 		return Model.LoginResponse{}, errors.New("session is expired")
+	}
+
+	//compare the Refresh Tokens
+	SessionHash, err := utils.Hash(session.RefreshToken)
+	if err != nil {
+		return Model.LoginResponse{}, err
+	}
+
+	if !utils.CheckHash(SessionHash, tokenHash) {
+		return Model.LoginResponse{}, errors.New("Invalid Token")
 	}
 
 	// Generate new Tokens
@@ -171,14 +203,14 @@ func (s *AuthService) RefreshToken(context *gin.Context) (Model.LoginResponse, e
 
 	//update session
 
-	cipher, err := utils.Encrypt(refreshToken, s.cfg.CryptKey)
+	hash, err := utils.Hash(refreshToken)
 	if err != nil {
 		return Model.LoginResponse{}, err
 	}
 
 	_, err = s.session.UpdateRefreshToken(context, Model.Session{
 		SessionID:    session.SessionID,
-		RefreshToken: cipher,
+		RefreshToken: hash,
 	})
 	if err != nil {
 		return Model.LoginResponse{}, err
@@ -197,6 +229,26 @@ func (s *AuthService) RefreshToken(context *gin.Context) (Model.LoginResponse, e
 
 }
 
-func (s *AuthService) Logout(c *gin.Context) {
+func (s *AuthService) Logout(context *gin.Context) error {
+
+	token := context.Query("refreshToken")
+
+	tokenHash, err := utils.Hash(token)
+	if err != nil {
+		return err
+	}
+
+	session, err := s.session.GetActiveSession(context, tokenHash)
+	if err != nil {
+		return err
+	}
+
+	log.Default().Println("session", session)
+	message, err := s.session.RevokeSession(context, session.SessionID)
+	if err != nil {
+		return err
+	}
+	log.Default().Println(message)
+	return nil
 
 }

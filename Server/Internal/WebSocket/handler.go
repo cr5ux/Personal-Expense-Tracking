@@ -141,14 +141,14 @@ func (c *Client) handleAction(msg Message) {
 
 	case "Expense:create":
 
-		var expense *Model.Expense
+		var expense *Model.ExpenseCreateDTO
 
 		if err := json.Unmarshal(msg.Data, &expense); err != nil {
 			c.sendResponse(Response{Action: "CreateExpense", Success: false, Error: "invalid data"})
 			return
 		}
 
-		message, err := c.expenseAction.CreateExpense(context.Background(), expense)
+		message, err := c.expenseAction.CreateExpense(context.Background(), expense, c.userID)
 		if err != nil {
 			c.sendResponse(Response{Action: "CreateExpense", Success: false, Error: err.Error()})
 			return
@@ -174,14 +174,14 @@ func (c *Client) handleAction(msg Message) {
 
 	case "Budget:create":
 
-		var budget *Model.Budget
+		var budget *Model.BudgetCreateDTO
 
 		if err := json.Unmarshal(msg.Data, &budget); err != nil {
 			c.sendResponse(Response{Action: "CreateBudget", Success: false, Error: "invalid data"})
 			return
 		}
 
-		message, err := c.budgetAction.CreateBudget(context.Background(), budget)
+		message, err := c.budgetAction.CreateBudget(context.Background(), budget, c.userID)
 		if err != nil {
 			c.sendResponse(Response{Action: "CreateBudget", Success: false, Error: err.Error()})
 			return
