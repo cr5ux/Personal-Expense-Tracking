@@ -1,0 +1,44 @@
+<main class="page">
+  <a class="back-link" routerLink="/dashboard">&larr; Back to overview</a>
+
+  <div class="index-card">
+    <p class="eyebrow">New entry</p>
+    <h1>Add Expense</h1>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label for="amount">Amount</label>
+        <input id="amount" type="number" step="0.01" formControlName="amount" placeholder="0.00" />
+      </div>
+
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" formControlName="category">
+          <option value="" disabled>Select a category</option>
+
+          @for (category of categories(); track category) {
+            <option [value]="category.CategoryID">{{ category.CategoryName }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <input id="description" type="text" formControlName="description" placeholder="optional" />
+      </div>
+
+      <div class="field">
+        <label for="date">Date</label>
+        <input id="date" type="date" formControlName="date" />
+      </div>
+
+      @if (errorMsg()) {
+        <p class="field-error">{{ errorMsg() }}</p>
+      }
+
+      <button type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Adding…' : 'Add Expense' }}
+      </button>
+    </form>
+  </div>
+</main>
