@@ -15,8 +15,8 @@ func NewBudgetAction(repo Repo.BudgetRepository) *BudgetAction {
 	return &BudgetAction{repo: repo}
 }
 
-func (b *BudgetAction) CreateBudget(ctx context.Context, budget *Model.Budget) (string, error) {
-	return b.repo.CreateBudget(ctx, budget)
+func (b *BudgetAction) CreateBudget(ctx context.Context, budget *Model.BudgetCreateDTO, userID string) (string, error) {
+	return b.repo.CreateBudget(ctx, budget, userID)
 }
 func (b *BudgetAction) UpdateBudget(ctx context.Context, budget *Model.Budget) (string, error) {
 	return b.repo.UpdateBudget(ctx, budget)

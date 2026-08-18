@@ -26,6 +26,7 @@ func budgetRoutes(rg *gin.RouterGroup, db *sqlx.DB) {
 		budget.GET("/amount", handler.GetBudgetByAmount)
 		budget.GET("/date", handler.GetBudgetByDate)
 		budget.GET("/all", handler.GetAllBudgets)
+		budget.GET("/recent", handler.GetRecentBudget)
 
 		budget.PUT("/update", handler.UpdateBudget)
 		budget.POST("/create", handler.CreateBudget)

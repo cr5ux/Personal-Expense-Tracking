@@ -19,9 +19,9 @@ func NewBudgetHandler(repo Repo.BudgetRepository) *BudgetHandler {
 
 func (h *BudgetHandler) CreateBudget(c *gin.Context) {
 
-	var budget Model.Budget
+	var budget Model.BudgetCreateDTO
 
-	_, exists := c.Get("userID")
+	userID, exists := c.Get("userID")
 	if !exists {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
 		return
@@ -32,8 +32,8 @@ func (h *BudgetHandler) CreateBudget(c *gin.Context) {
 		return
 	}
 
-	ctx:=c.Request.Context()
-	message, err := h.repo.CreateBudget(ctx,&budget)
+	ctx := c.Request.Context()
+	message, err := h.repo.CreateBudget(ctx, &budget, userID.(string))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": message})
 		return
@@ -46,7 +46,7 @@ func (h *BudgetHandler) UpdateBudget(c *gin.Context) {
 
 	var budget Model.Budget
 
-	_, exists := c.Get("userID")
+	userID, exists := c.Get("userID")
 	if !exists {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
 		return
@@ -57,8 +57,13 @@ func (h *BudgetHandler) UpdateBudget(c *gin.Context) {
 		return
 	}
 
-	ctx:=c.Request.Context()
-	message, err := h.repo.UpdateBudget(ctx,&budget)
+	if budget.UserID != userID.(string) {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
+	ctx := c.Request.Context()
+	message, err := h.repo.UpdateBudget(ctx, &budget)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": message})
 		return
@@ -75,9 +80,9 @@ func (h *BudgetHandler) GetAllBudgets(c *gin.Context) {
 		return
 	}
 
-	ctx:=c.Request.Context()
+	ctx := c.Request.Context()
 
-	budgets, err := h.repo.GetAllBudgets(ctx,userID.(string))
+	budgets, err := h.repo.GetAllBudgets(ctx, userID.(string))
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -100,8 +105,8 @@ func (h *BudgetHandler) GetBudgetByID(c *gin.Context) {
 
 	id := c.Param("id")
 
-	ctx:=c.Request.Context()
-	budget, err := h.repo.GetBudgetByID(ctx,id)
+	ctx := c.Request.Context()
+	budget, err := h.repo.GetBudgetByID(ctx, id)
 
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -115,13 +120,13 @@ func (h *BudgetHandler) GetBudgetByAmount(c *gin.Context) {
 
 	var budget []*Model.Budget
 
-	userID, exists:=c.Get("userID")
-	if !exists{
+	userID, exists := c.Get("userID")
+	if !exists {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
 		return
 	}
 
-	ctx:=c.Request.Context()
+	ctx := c.Request.Context()
 
 	amount, err := strconv.ParseFloat(c.Query("amount"), 64)
 	if err != nil {
@@ -129,7 +134,7 @@ func (h *BudgetHandler) GetBudgetByAmount(c *gin.Context) {
 		return
 	}
 
-	budget, err = h.repo.GetBudgetByAmount(ctx,amount, userID.(string))
+	budget, err = h.repo.GetBudgetByAmount(ctx, amount, userID.(string))
 
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -144,17 +149,35 @@ func (h *BudgetHandler) GetBudgetByDate(c *gin.Context) {
 
 	var budget []*Model.Budget
 
-
-	userID, exists:=c.Get("userID")
-	if !exists{
+	userID, exists := c.Get("userID")
+	if !exists {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
 		return
 	}
 
 	date := c.Query("date")
-	ctx:=c.Request.Context()
+	ctx := c.Request.Context()
 
-	budget, err := h.repo.GetBudgetByDate(ctx,date, userID.(string))
+	budget, err := h.repo.GetBudgetByDate(ctx, date, userID.(string))
+
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, budget)
+}
+
+func (h *BudgetHandler) GetRecentBudget(c *gin.Context) {
+
+	userID, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
+	ctx := c.Request.Context()
+	budget, err := h.repo.GetRecentBudget(ctx, userID.(string))
 
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

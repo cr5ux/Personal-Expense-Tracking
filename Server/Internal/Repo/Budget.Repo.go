@@ -4,6 +4,7 @@ import (
 	"PersonalExpenseTracking/Internal/Model"
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )
 
@@ -12,13 +13,14 @@ type budgetRepository struct {
 }
 
 type BudgetRepository interface {
-	CreateBudget(ctx context.Context, budget *Model.Budget) (string, error)
+	CreateBudget(ctx context.Context, budget *Model.BudgetCreateDTO, userID string) (string, error)
 	UpdateBudget(ctx context.Context, budget *Model.Budget) (string, error)
 
 	GetBudgetByID(ctx context.Context, id string) (*Model.Budget, error)
 	GetBudgetByAmount(ctx context.Context, amount float64, UserID string) ([]*Model.Budget, error)
 	GetBudgetByDate(ctx context.Context, date string, UserID string) ([]*Model.Budget, error)
 	GetAllBudgets(ctx context.Context, userID string) ([]*Model.Budget, error)
+	GetRecentBudget(ctx context.Context, userID string) ([]*Model.Budget, error)
 }
 
 func NewBudgetRepository(db *sqlx.DB) BudgetRepository {
@@ -93,10 +95,11 @@ func (r *budgetRepository) GetRecentBudget(ctx context.Context, userID string) (
 
 }
 
-func (r *budgetRepository) CreateBudget(ctx context.Context, budget *Model.Budget) (string, error) {
+func (r *budgetRepository) CreateBudget(ctx context.Context, budget *Model.BudgetCreateDTO, userID string) (string, error) {
 
 	query := `INSERT INTO "Budget" ("Budget_PK_BudgetID", "Budget_User", "Budget_SetDate", "Budget_Amount") VALUES ($1, $2, $3, $4)`
-	_, err := r.db.ExecContext(ctx, query, budget.BudgetID, budget.UserID, budget.SetDate, budget.Amount)
+	ID := uuid.New().String()[:5]
+	_, err := r.db.ExecContext(ctx, query, ID, userID, budget.SetDate, budget.Amount)
 
 	if err != nil {
 		return "Error creating budget", err
