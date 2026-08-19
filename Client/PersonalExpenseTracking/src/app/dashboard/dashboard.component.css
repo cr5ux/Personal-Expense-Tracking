@@ -242,6 +242,87 @@ tr:hover td {
     color: var(--error);
 }
 
+.field input[type="date"] {
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--paper-line);
+    border-radius: 3px;
+    background: #fff;
+    color: var(--charcoal);
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field input[type="date"]:focus-visible {
+    border-color: var(--brass);
+    box-shadow: 0 0 0 3px rgba(192, 136, 41, 0.15);
+}
+
+/* Style the native calendar picker icon (Chrome/Edge/Safari) */
+.field input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+    filter: invert(16%) sepia(23%) saturate(1200%) hue-rotate(115deg);
+    /* tints the icon toward --ink */
+    transition: opacity 0.15s ease;
+}
+
+.field input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+.welcome-block {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--brass);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--brass);
+    flex-shrink: 0;
+}
+
+.logout-row {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid rgba(246, 241, 228, 0.15);
+    padding-top: 1rem;
+}
+
+.logout-btn {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    color: var(--paper);
+    background: var(--brass-dark);
+    border: 1px solid rgba(246, 241, 228, 0.3);
+    border-radius: 3px;
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.logout-btn:hover {
+    background: var(--error);
+    color: var(--paper);
+    border-color: var(--brass);
+}
+
 @media (max-width: 900px) {
     .main {
         padding: 1.5rem;

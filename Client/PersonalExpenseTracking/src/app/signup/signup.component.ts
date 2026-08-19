@@ -18,7 +18,7 @@ export class SignupComponent {
   private router = inject(Router);
 
   private userCreateDTO: UserCreateDTO = {
-    FullName: "",
+    Full_Name: "",
     Email: "",
     Username: "",
     Password: ""
@@ -30,7 +30,8 @@ export class SignupComponent {
     fullname: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     username: ['', [Validators.required]],
-    password: ['', [Validators.required, Validators.minLength(8)]]
+    password: ['', [Validators.required, Validators.minLength(8)]],
+    confirmPassword: ['', [Validators.required, Validators.minLength(8)]]
 
   },
     { validators: passwordsMatchValidator() }
@@ -38,9 +39,9 @@ export class SignupComponent {
 
 
 
-
   onSubmit(): void {
 
+    console.log("form value", this.form.value);
     if (this.form.invalid) {
       return this.form.markAllAsTouched()
     }
@@ -49,7 +50,7 @@ export class SignupComponent {
     this.errorMsg.set(null);
 
     this.userCreateDTO = {
-      FullName: this.form.value.fullname!,
+      Full_Name: this.form.value.fullname!,
       Email: this.form.value.email!,
       Username: this.form.value.username!,
       Password: this.form.value.password!,
@@ -58,7 +59,7 @@ export class SignupComponent {
     this.userService.createUser(this.userCreateDTO).subscribe({
       next: () => {
         this.loading.set(false);
-        this.router.navigate(['/login']);
+        this.router.navigate(['/']);
       },
       error: (err) => {
         this.loading.set(false);

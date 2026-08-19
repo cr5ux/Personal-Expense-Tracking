@@ -13,6 +13,9 @@ export class AuthService {
     private _currentUserId = signal<string | null>(null);
     readonly currentUserId = this._currentUserId.asReadonly();
 
+    private _currentUser = signal<User | null>(null)
+    readonly currentUser = this._currentUser.asReadonly();
+
     constructor(private http: HttpClient) { }
 
     login(loginRequest: LoginRequest): Observable<LoginRequest> {
@@ -23,6 +26,8 @@ export class AuthService {
         return this.http.get<User>(`${this.baseUrl}/me`, { withCredentials: true }).pipe(
             tap(result => {
                 this._currentUserId.set(result.UserID);
+                this._currentUser.set(result);
+                console.log("result",result);
             })
         );
     }

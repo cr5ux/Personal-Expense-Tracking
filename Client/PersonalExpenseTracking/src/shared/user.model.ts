@@ -1,7 +1,7 @@
 export interface User {
 
 	UserID: string;
-	FullName: string;
+	Full_Name: string;
 	Email: string;
 	Username: string;
 	Password: string;
@@ -14,7 +14,7 @@ export interface LoginRequest {
 
 
 export interface UserCreateDTO {
-	FullName: string;
+	Full_Name: string;
 	Email: string;
 	Username: string;
 	Password: string;

@@ -23,6 +23,7 @@ func (handler *UserHandler) CreateUser(context *gin.Context) {
 	var user model.UserCreateDTO
 
 	if err := context.ShouldBindJSON(&user); err != nil {
+		log.Default().Println("error", err)
 		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

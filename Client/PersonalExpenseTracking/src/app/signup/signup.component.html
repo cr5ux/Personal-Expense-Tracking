@@ -7,7 +7,7 @@
 
     <div class="form-panel">
         <p class="eyebrow">Register Account</p>
-        <h1>Welcome back</h1>
+        <h1>Welcome</h1>
         <p class="subtext">Signup to see where your money went.</p>
 
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -45,7 +45,7 @@
             <div class="field">
                 <label for="password">Confirm Password</label>
                 <input id="password" type="password" formControlName="confirmPassword" placeholder="••••••••" />
-                @if (form.controls.password.touched && form.controls.password.invalid) {
+                @if (form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid) {
                 <span class="field-error">Min 8 characters</span>
                 }
             </div>
@@ -55,13 +55,13 @@
             }
 
             <button class="submit-btn" type="submit" [disabled]="loading()">
-                {{ loading() ? 'Logging in…' : 'Log in' }}
+                {{ loading() ? 'Creating Account…' : 'Create Account' }}
             </button>
         </form>
 
         <div class="divider-row">
             <span>Have and existing Account?</span>
-            <a routerLink="/login">Login</a>
+            <a routerLink="">Login</a>
         </div>
     </div>
 </div>

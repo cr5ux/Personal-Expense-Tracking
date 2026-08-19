@@ -14,16 +14,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
+  min-height: 90vh;
   background: var(--paper);
   padding: 2rem 1rem;
   font-family: var(--font-body);
+
 }
 
 .login-shell {
   width: 100%;
   max-width: 920px;
-  min-height: 560px;
+  min-height: 526px;
   background: var(--paper);
   display: grid;
   grid-template-columns: 40% 60%;
@@ -78,8 +79,13 @@
 }
 
 @keyframes scrollTape {
-  from { transform: translateY(0); }
-  to { transform: translateY(-50%); }
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-50%);
+  }
 }
 
 .tape-entry {

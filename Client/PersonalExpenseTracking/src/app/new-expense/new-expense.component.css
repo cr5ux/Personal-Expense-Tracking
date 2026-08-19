@@ -147,3 +147,38 @@ button:disabled {
         padding: 1.5rem;
     }
 }
+
+.field select {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--paper-line);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--charcoal);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  /* Remove the native dropdown arrow so we can draw our own */
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  /* Custom brass-toned chevron, drawn as an inline SVG background */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239C6B1C' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  padding-right: 2.2rem; /* keep text clear of the arrow */
+}
+
+.field select:focus-visible {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 3px rgba(192, 136, 41, 0.15);
+}
+
+.field select:hover {
+  border-color: var(--brass-dark);
+}

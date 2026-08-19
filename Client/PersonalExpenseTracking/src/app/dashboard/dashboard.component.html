@@ -1,8 +1,13 @@
 <main class="main">
     <header class="top" id="overview">
-        <div>
-            <h1>Welcome back</h1>
-            <p class="sub">Overview</p>
+        <div class="welcome-block">
+            <div class="avatar" [title]="currentUser()?.Full_Name">
+                {{ initials() }}
+            </div>
+            <div>
+                <h1>Welcome back</h1>
+                <p class="sub">{{currentUser()?.Full_Name}}</p>
+            </div>
         </div>
         <div class="stamp">
             Balance
@@ -44,8 +49,8 @@
         }
     </section>
     <section>
-        <a routerLink="/budget/new" class="submit-btn">+ Budget</a>
-        <a routerLink="/expense/new" class="submit-btn">+ Expense</a>
+        <a routerLink="/track/budget/new" class="submit-btn">+ Budget</a>
+        <a routerLink="/track/expense/new" class="submit-btn">+ Expense</a>
     </section>
     <section>
         <form [formGroup]="form">
@@ -71,14 +76,14 @@
             </thead>
             <tbody>
                 @for (expense of expenseByCategory(); track $index) {
-                    @for (ex of expense.expense; track ex.ExpenseID) {
-                        <tr>
-                            <td><span class="chip">{{ expense.category }}</span></td>
-                            <td>{{ convertDateToDDMMYYYY(ex.Date) }}</td>
-                            <td>{{ ex.Description }}</td>
-                            <td class="amount-cell">-{{ ex.Amount | number:'1.2-2' }}</td>
-                        </tr>
-                    }
+                @for (ex of expense.expense; track ex.ExpenseID) {
+                <tr>
+                    <td><span class="chip">{{ expense.category }}</span></td>
+                    <td>{{ convertDateToDDMMYYYY(ex.Date) }}</td>
+                    <td>{{ ex.Description }}</td>
+                    <td class="amount-cell">-{{ ex.Amount | number:'1.2-2' }}</td>
+                </tr>
+                }
                 } @empty {
                 <tr>
                     <td colspan="4" class="empty-note">No expenses yet.</td>
@@ -87,5 +92,11 @@
             </tbody>
         </table>
         }
+
+    </section>
+    <section>
+        <div class="logout-row">
+            <a routerLink="/" class="logout-btn">Log out</a>
+        </div>
     </section>
 </main>

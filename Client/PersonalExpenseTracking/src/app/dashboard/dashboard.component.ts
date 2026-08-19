@@ -8,6 +8,7 @@ import { CategoryService } from '../../services/category.service';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../services/auth.service';
 
 
 
@@ -37,6 +38,7 @@ export class DashboardComponent implements OnInit {
   private expenseService = inject(ExpenseService)
   private budgetService = inject(BudgetService)
   private categoryService = inject(CategoryService)
+  private authService = inject(AuthService)
   private selectedDate : Date=new Date();
 
   expenses = signal<Expense[]>([]);
@@ -49,13 +51,24 @@ export class DashboardComponent implements OnInit {
   date = new Date();
   month = this.date.getMonth();
 
-  startDate = `${this.date.getFullYear()}-${String(this.month).padStart(2, '0')}-01`;
+  startDate = `${this.date.getFullYear()}-${String(this.month+1).padStart(2, '0')}-01`;
 
 
   totalSpent = computed(() => (this.expenses()??[]).reduce((acc, expense) => acc + expense.Amount, 0));
   totalBudget = computed(() => (this.budgets()??[]).reduce((acc, budget) => acc + budget.Amount, 0));
   remaining = computed(() => this.totalBudget() - this.totalSpent());
-
+  
+  currentUser = this.authService.currentUser;
+  initials = computed(() => {
+    const name = this.currentUser()?.Full_Name;
+    if (!name) return '?';
+      return name
+        .split(' ')
+        .map(part => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+  });
 
   budgetProgress = computed<BudgetProgress[]>(() => {
     return (this.categories()??[]).map(category => {

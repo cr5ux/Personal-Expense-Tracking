@@ -34,7 +34,7 @@ export class LoginComponent {
 
     this.loading.set(true);
     this.errorMsg.set(null);
-    
+
     const loginRequest = {
       Username: this.form.value.username ?? "",
       Password: this.form.value.password ?? ""
@@ -45,7 +45,7 @@ export class LoginComponent {
         this.authService.me().subscribe({
           next: () => {
             this.loading.set(false);
-            this.router.navigate(['/dashboard']);
+            this.router.navigate(['/track/dashboard']);
           },
           error: (err) => {
             this.loading.set(false);

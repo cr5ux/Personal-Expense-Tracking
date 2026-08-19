@@ -71,7 +71,7 @@ export class NewExpenseComponent implements OnInit {
     this.expenseService.createExpense(this.expense).subscribe({
       next: () => {
         this.submitting.set(false);
-        this.router.navigate(['/dashboard']);
+        this.router.navigate(['/track/dashboard']);
       },
       error: (err) => {
         this.submitting.set(false);

@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-    path: 'login',
+    path: '',
     loadComponent: () => import('../app/login/login.component').then(m => m.LoginComponent)
   },
   {
@@ -11,7 +11,7 @@ export const routes: Routes = [
     loadComponent: () => import('../app/signup/signup.component').then(m => m.SignupComponent)
   },
   {
-    path: '',
+    path: 'track',
     loadComponent: () => import('./shell/shell.component').then(m => m.ShellComponent),
     children: [
       {

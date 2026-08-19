@@ -52,7 +52,7 @@ export class BudgetComponent {
     this.budgetService.createBudget(this.budgetRequest).subscribe({
       next: () => {
         this.loading.set(false);
-        this.router.navigate(['/dashboard']);
+        this.router.navigate(['/track/dashboard']);
       },
       error: (err) => {
         this.loading.set(false);
