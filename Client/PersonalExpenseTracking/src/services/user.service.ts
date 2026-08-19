@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
-import { User } from "../shared/user.model";
+import { User, UserCreateDTO } from "../shared/user.model";
 import { environment } from "../environments/envrionment";
 import { Injectable } from "@angular/core";
 
@@ -25,7 +25,7 @@ export class UserService {
         return this.http.get<User>(`${this.baseUrl}/username/${username}`);
     }
 
-    createUser(user: User): Observable<string> {
+    createUser(user: UserCreateDTO): Observable<string> {
         return this.http.post<string>(`${this.baseUrl}/create`, user);
     }
 

@@ -15,3 +15,10 @@ type LoginResponse struct {
 	AccessToken  string   `json:"AccessToken" binding:"required"`
 	RefreshToken string   `json:"RefreshToken" binding:"required"`
 }
+
+type UserCreateDTO struct {
+	FullName string `json:"Full_Name" binding:"required"`
+	Email    string `json:"Email" binding:"required"`
+	Username string `json:"Username" binding:"required"`
+	Password string `json:"Password" binding:"required"`
+}

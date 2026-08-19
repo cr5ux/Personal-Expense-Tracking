@@ -3,6 +3,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { Router } from '@angular/router';
 import { UserService } from '../../services/user.service';
 import { RouterLink } from '@angular/router';
+import { UserCreateDTO } from '../../shared/user.model';
 
 @Component({
   selector: 'app-signup',
@@ -16,6 +17,12 @@ export class SignupComponent {
   private userService = inject(UserService);
   private router = inject(Router);
 
+  private userCreateDTO: UserCreateDTO = {
+    FullName: "",
+    Email: "",
+    Username: "",
+    Password: ""
+  }
   loading = signal(false);
   errorMsg = signal<string | null>(null);
 
@@ -29,13 +36,7 @@ export class SignupComponent {
     { validators: passwordsMatchValidator() }
   );
 
-  user = {
-    UserID: "",
-    FullName: this.form.value.fullname || "",
-    Email: this.form.value.email || "",
-    Username: this.form.value.username || "",
-    Password: this.form.value.password || "",
-  }
+
 
 
   onSubmit(): void {
@@ -47,8 +48,14 @@ export class SignupComponent {
     this.loading.set(true)
     this.errorMsg.set(null);
 
+    this.userCreateDTO = {
+      FullName: this.form.value.fullname!,
+      Email: this.form.value.email!,
+      Username: this.form.value.username!,
+      Password: this.form.value.password!,
+    }
 
-    this.userService.createUser(this.user).subscribe({
+    this.userService.createUser(this.userCreateDTO).subscribe({
       next: () => {
         this.loading.set(false);
         this.router.navigate(['/login']);

@@ -42,11 +42,11 @@ export class BudgetComponent {
     this.loading.set(true);
     this.errorMsg.set(null);
     const date = new Date(this.form.value.setDate ?? "");
-    const setDate = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2, '0')}-01`;
+    const setDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-01`;
 
     this.budgetRequest = {
       SetDate: setDate,
-      Amount: parseFloat(this.form.value.amount ?? "0")
+      Amount: parseFloat(this.form.value.amount!)
     }
 
     this.budgetService.createBudget(this.budgetRequest).subscribe({

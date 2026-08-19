@@ -20,7 +20,7 @@ func NewUserHandler(repo Repo.UserRepository) *UserHandler {
 
 func (handler *UserHandler) CreateUser(context *gin.Context) {
 
-	var user model.User
+	var user model.UserCreateDTO
 
 	if err := context.ShouldBindJSON(&user); err != nil {
 		context.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

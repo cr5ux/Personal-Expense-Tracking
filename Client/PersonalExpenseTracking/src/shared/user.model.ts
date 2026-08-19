@@ -12,3 +12,10 @@ export interface LoginRequest {
 	Password: string;
 }
 
+
+export interface UserCreateDTO {
+	FullName: string;
+	Email: string;
+	Username: string;
+	Password: string;
+}

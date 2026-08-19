@@ -4,11 +4,12 @@ import (
 	model "PersonalExpenseTracking/Internal/Model"
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )
 
 type UserRepository interface {
-	CreateUser(ctx context.Context, user *model.User) (string, error)
+	CreateUser(ctx context.Context, user *model.UserCreateDTO) (string, error)
 
 	GetUserByID(ctx context.Context, id string) (*model.User, error)
 	GetUserByEmail(ctx context.Context, email string) (*model.User, error)
@@ -29,13 +30,15 @@ func NewUserRepository(database *sqlx.DB) UserRepository {
 	}
 }
 
-func (r *userRepository) CreateUser(ctx context.Context, user *model.User) (string, error) {
+func (r *userRepository) CreateUser(ctx context.Context, user *model.UserCreateDTO) (string, error) {
 
 	var message string
 
 	query := `INSERT INTO "Users" ("Users_PK_UserID","Full_Name", "Email", "Username", "Password") VALUES ($1, $2, $3, $4, $5)`
 
-	_, err := r.db.ExecContext(ctx, query, user.UserID, user.FullName, user.Email, user.Username, user.Password)
+	ID := uuid.New().String()[:5]
+
+	_, err := r.db.ExecContext(ctx, query, ID, user.FullName, user.Email, user.Username, user.Password)
 	if err != nil {
 		return "Error creating record", err
 	}

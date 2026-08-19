@@ -19,10 +19,10 @@ export class NewExpenseComponent implements OnInit {
   private fb = inject(FormBuilder);
   private expenseService = inject(ExpenseService);
   private categoryService = inject(CategoryService)
-  
+
   private router = inject(Router);
 
-  private expense:ExpenseCreateDTO = {
+  private expense: ExpenseCreateDTO = {
     Amount: 0,
     Category: '',
     Description: '',
@@ -41,7 +41,7 @@ export class NewExpenseComponent implements OnInit {
     date: [new Date().toISOString().slice(0, 10), Validators.required]
   });
 
- 
+
 
   ngOnInit(): void {
     this.categoryService.getCategories().subscribe({
@@ -62,10 +62,10 @@ export class NewExpenseComponent implements OnInit {
     this.submitting.set(true);
     this.errorMsg.set(null);
     this.expense = {
-        Amount: this.form.value.amount ?? 0,
-        Category: this.form.value.category ?? '',
-        Description: this.form.value.description ?? '',
-        Date: this.form.value.date ?? ''
+      Amount: this.form.value.amount!,
+      Category: this.form.value.category!,
+      Description: this.form.value.description!,
+      Date: this.form.value.date!
     }
 
     this.expenseService.createExpense(this.expense).subscribe({
