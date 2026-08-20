@@ -1,5 +1,20 @@
 <div class="shell">
-    <router-outlet></router-outlet>
+  <aside class="rail">
+    <h2 class="brand">Ledger</h2>
+    <p class="brand-tagline">keep the count</p>
+    <nav>
+      <a routerLink="/track/dashboard" routerLinkActive="active">Overview</a>
+      <a routerLink="/track/expense/new" routerLinkActive="active">Add Expense</a>
+      <a routerLink="/track/budget/new" routerLinkActive="active">Set Budget</a>
+    </nav>
     <div class="rail-spacer"></div>
-   
+    <div class="logout-row">
+      <a class="logout-btn" routerLink="/">Log out</a>
+    </div>
+  </aside>
+ 
+  <div class="content-column">
+    <router-outlet></router-outlet>
+  </div>
 </div>
+ 

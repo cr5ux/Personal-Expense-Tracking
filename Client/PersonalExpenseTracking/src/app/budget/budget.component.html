@@ -1,10 +1,12 @@
 <main class="page">
-    <a class="back-link" routerLink="/track/dashboard">&larr; Back to overview</a>
-
+    <div class="form-header">
+        <div class="form-header-mark">＄</div>
+        <div>
+            <p class="eyebrow">New entry</p>
+            <h1>Add Budget</h1>
+        </div>
+    </div>
     <div class="index-card">
-        <p class="eyebrow">New budget</p>
-        <h1>Set Budget</h1>
-
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
             <div class="field">
